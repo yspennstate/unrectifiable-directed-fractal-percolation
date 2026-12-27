@@ -1,0 +1,1329 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{tikz,booktabs,longtable,array,needspace}
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{remark}[theorem]{Remark}
+\setlength{\emergencystretch}{1em}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\calB}{\mathcal{B}}
+\newcommand{\calF}{\mathcal{F}}
+\newcommand{\calG}{\mathcal{G}}
+\newcommand{\calH}{\mathcal{H}}
+\newcommand{\calM}{\mathcal{M}}
+\newcommand{\norm}[1]{\lVert #1 \rVert}
+
+\title{Unrectifiable Directed Fractal Percolation in Two Spatial Dimensions}
+\author{Yitzchak Shmalo\thanks{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research partnership with Axia (BRAG Research Partnership).}}
+\date{28 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In $\RR^2 \times \RR$, independently retain for every integer scale $k \ge 0$ each closed box of side lengths $8^{-k}, 8^{-k}, 10^{-k}$ anchored at a point of $(8^{-k}\ZZ)^2 \times (10^{-k}\ZZ)$ with common probability $p \in (0,1)$, and let $A_n$ be the intersection over $k = 0, \dots, n$ of the unions of retained boxes at scale $k$. A scale-$n$ directed lattice path has vertices in $(8^{-n}\ZZ)^2 \times (10^{-n}\ZZ)$ and steps changing one spatial coordinate by $\pm 8^{-n}$ while increasing time by $10^{-n}$, with each step interpolated by its closed straight segment. Let $\theta(n, M, p)$ be the probability that $A_n$ contains the interpolated image of such a path meeting both $\ell^1$ spheres $|x_1| + |x_2| + |t| = 1$ and $|x_1| + |x_2| + |t| = M$. Putting $D = 10^{12}$, $B = (D-1)/9$, and $p_* = \exp(-1/(144DB)) \in (0,1)$, we prove that $\theta(n, M, p) \ge 1/2$ for all integers $n \ge 1$, $M \ge 2$, and every $p \in [p_*, 1)$. In particular, $\inf_{n \ge 1,\, M \ge 2} \theta(n, M, p) \ge 1/2 > 0$ for all $p \in [p_*, 1)$, answering affirmatively the two-spatial-dimensional case of the low-dimensional problem posed by Ganguly, Ginsburg, and Jing. The same bound holds in every space dimension $d\ge2$.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Standard isotropic fractal (Mandelbrot) percolation undergoes a nontrivial phase transition for undirected connectivity, whereas directed connectivity is blocked by the Lipschitz regularity of directed curves. Classical results of Chayes~\cite{Cha95} and Chayes, Pemantle, and Peres~\cite{CPP97} establish that standard directed fractal percolation never occurs in zero-area regimes; more generally, Buczolich, J\"arvenp\"a\"a, J\"arvenp\"a\"a, Keleti, and P\"oyht\"ari~\cite{BJJKP21} proved that fractal percolation sets are almost surely purely $\alpha$-unrectifiable above an exponent threshold. See also the survey of Kolossv\'ary and Troscheit~\cite{KT25}, whose Question~7.7 asks about directed connectivity in planar $M \times N$ fractal percolation.
+
+\leavevmode\phantomsection\label{nd:41}%
+To overcome the Lipschitz obstruction, Ganguly, Ginsburg, and Jing~\cite{GGJ} introduced an anisotropic model of \emph{unrectifiable directed fractal percolation} in $\RR^d \times \RR$, using spatial mesh $8^{-k}$ and temporal mesh $10^{-k}$ at each scale $k \ge 0$. \leavevmode\phantomsection\label{nd:40}%
+Under this scaling, directed lattice paths move exponentially faster in space than in time as the resolution refines, corresponding to H\"older exponent $H = \log_{10} 8$ (equivalently $\beta = \log_8 10$). \leavevmode\phantomsection\label{nd:39}%
+In~\cite[Theorem~1.12]{GGJ}, they proved that the critical retention probability $\tilde{p}_c(d)$ for unrectifiable directed fractal percolation in $\RR^d \times \RR$ satisfies $\lim_{d \to \infty} \tilde{p}_c(d) = 0$, establishing percolation in sufficiently high spatial dimension. In~\cite[Remark~1.15]{GGJ}, they noted that planar fractal percolation ($d = 1$ spatial coordinate) still fails to admit directed connectivity for any integer box aspect ratio by Chayes' argument, and left open whether unrectifiable directed fractal percolation occurs in low dimensions $d \ge 2$. They add that it is not unreasonable to speculate that such a construction exists in space-time dimensions three and higher; Theorem~\ref{thm:main} and Remark~\ref{rem:dim} show that it does.
+
+\leavevmode\phantomsection\label{nd:38}%
+In this paper we settle the lowest open case $d = 2$ (two spatial coordinates and one time coordinate, ambient space $\RR^2 \times \RR$). \leavevmode\phantomsection\label{nd:37}%
+Write
+\[
+ s_j = 8^{-j}, \qquad h_j = 10^{-j} \quad (j \in \ZZ), \qquad H = \log_{10} 8,
+\]
+so that $s_j = h_j^H$ for every integer $j$. \leavevmode\phantomsection\label{nd:36}%
+For each integer $k \ge 0$, a \emph{level-$k$ box} is a closed rectangular box of the form
+\[
+ (x, t) + [0, s_k]^2 \times [0, h_k], \qquad (x, t) \in (s_k \ZZ)^2 \times h_k \ZZ.
+\]
+Independently over all levels $k \ge 0$ and all anchor points $(x, t) \in (s_k \ZZ)^2 \times h_k \ZZ$, retain each level-$k$ box with common probability $p \in (0, 1)$, and denote the resulting environment probability measure and expectation by $\Prob_p$ and $\E_p$. \leavevmode\phantomsection\label{nd:35}%
+For each integer $n \ge 1$, let $A_n \subseteq \RR^2 \times \RR$ be the intersection over $k = 0, \dots, n$ of the unions of all retained level-$k$ boxes. Figure~\ref{fig:boxes} shows two successive scales.
+
+\leavevmode\phantomsection\label{nd:34}%
+A \emph{directed lattice path at scale $n$} is a finite sequence of vertices $(v_0, v_1, \dots, v_K)$ in $(s_n \ZZ)^2 \times h_n \ZZ$ such that each step $v_{m+1} - v_m$ belongs to $\{(\pm s_n e_1, h_n), (\pm s_n e_2, h_n)\}$, where $e_1 = (1, 0)$ and $e_2 = (0, 1)$ are the standard spatial unit vectors. \leavevmode\phantomsection\label{nd:33}%
+Its interpolated image is the union of the closed straight line segments $[v_m, v_{m+1}]$ for $0 \le m < K$. \leavevmode\phantomsection\label{nd:32}%
+Writing $\norm{x}_1 = |x_1| + |x_2|$ and $\norm{x}_\infty = \max(|x_1|, |x_2|)$ for $x = (x_1, x_2) \in \RR^2$, define the $\ell^1$ sphere of radius $b > 0$ by
+\[
+ S_b = \{(x, t) \in \RR^2 \times \RR : \norm{x}_1 + |t| = b\}.
+\]
+For integers $n \ge 1$ and $M \ge 2$, let $\theta(n, M, p)$ be the probability under $\Prob_p$ that there exists a directed lattice path at scale $n$ whose entire interpolated image lies in $A_n$ and meets both $S_1$ and $S_M$.
+
+\begin{theorem}\label{thm:main}\phantomsection\label{nd:31}
+Set $r = 12$, $D = 10^r = 10^{12}$, $B = (D - 1)/9$, and
+\[
+ p_* = \exp\Bigl(-\frac{1}{144 D B}\Bigr) \in (0, 1).
+\]
+Then for all integers $n \ge 1$, $M \ge 2$, and every $p \in [p_*, 1)$,
+\[
+ \theta(n, M, p) \ge \frac{1}{2}.
+\]
+In particular, $\inf_{n \ge 1,\, M \ge 2} \theta(n, M, p) \ge 1/2 > 0$ for all $p \in [p_*, 1)$.
+\end{theorem}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[scale=0.92]
+\path[draw=black!45,fill=blue!30] (0.0000,0.0000) rectangle (0.6250,0.5000);
+\path[draw=black!45,fill=blue!30] (0.0000,0.5000) rectangle (0.6250,1.0000);
+\path[draw=black!45,fill=blue!30] (0.0000,1.0000) rectangle (0.6250,1.5000);
+\path[draw=black!45,fill=white] (0.0000,1.5000) rectangle (0.6250,2.0000);
+\path[draw=black!45,fill=blue!30] (0.0000,2.0000) rectangle (0.6250,2.5000);
+\path[draw=black!45,fill=white] (0.0000,2.5000) rectangle (0.6250,3.0000);
+\path[draw=black!45,fill=blue!30] (0.0000,3.0000) rectangle (0.6250,3.5000);
+\path[draw=black!45,fill=blue!30] (0.0000,3.5000) rectangle (0.6250,4.0000);
+\path[draw=black!45,fill=white] (0.0000,4.0000) rectangle (0.6250,4.5000);
+\path[draw=black!45,fill=blue!30] (0.0000,4.5000) rectangle (0.6250,5.0000);
+\path[draw=black!45,fill=white] (0.6250,0.0000) rectangle (1.2500,0.5000);
+\path[draw=black!45,fill=blue!30] (0.6250,0.5000) rectangle (1.2500,1.0000);
+\path[draw=black!45,fill=blue!30] (0.6250,1.0000) rectangle (1.2500,1.5000);
+\path[draw=black!45,fill=blue!30] (0.6250,1.5000) rectangle (1.2500,2.0000);
+\path[draw=black!45,fill=blue!30] (0.6250,2.0000) rectangle (1.2500,2.5000);
+\path[draw=black!45,fill=blue!30] (0.6250,2.5000) rectangle (1.2500,3.0000);
+\path[draw=black!45,fill=blue!30] (0.6250,3.0000) rectangle (1.2500,3.5000);
+\path[draw=black!45,fill=blue!30] (0.6250,3.5000) rectangle (1.2500,4.0000);
+\path[draw=black!45,fill=blue!30] (0.6250,4.0000) rectangle (1.2500,4.5000);
+\path[draw=black!45,fill=white] (0.6250,4.5000) rectangle (1.2500,5.0000);
+\path[draw=black!45,fill=blue!30] (1.2500,0.0000) rectangle (1.8750,0.5000);
+\path[draw=black!45,fill=blue!30] (1.2500,0.5000) rectangle (1.8750,1.0000);
+\path[draw=black!45,fill=blue!30] (1.2500,1.0000) rectangle (1.8750,1.5000);
+\path[draw=black!45,fill=blue!30] (1.2500,1.5000) rectangle (1.8750,2.0000);
+\path[draw=black!45,fill=blue!30] (1.2500,2.0000) rectangle (1.8750,2.5000);
+\path[draw=black!45,fill=blue!30] (1.2500,2.5000) rectangle (1.8750,3.0000);
+\path[draw=black!45,fill=blue!30] (1.2500,3.0000) rectangle (1.8750,3.5000);
+\path[draw=black!45,fill=white] (1.2500,3.5000) rectangle (1.8750,4.0000);
+\path[draw=black!45,fill=blue!30] (1.2500,4.0000) rectangle (1.8750,4.5000);
+\path[draw=black!45,fill=blue!30] (1.2500,4.5000) rectangle (1.8750,5.0000);
+\path[draw=black!45,fill=white] (1.8750,0.0000) rectangle (2.5000,0.5000);
+\path[draw=black!45,fill=white] (1.8750,0.5000) rectangle (2.5000,1.0000);
+\path[draw=black!45,fill=blue!30] (1.8750,1.0000) rectangle (2.5000,1.5000);
+\path[draw=black!45,fill=white] (1.8750,1.5000) rectangle (2.5000,2.0000);
+\path[draw=black!45,fill=blue!30] (1.8750,2.0000) rectangle (2.5000,2.5000);
+\path[draw=black!45,fill=blue!30] (1.8750,2.5000) rectangle (2.5000,3.0000);
+\path[draw=black!45,fill=blue!30] (1.8750,3.0000) rectangle (2.5000,3.5000);
+\path[draw=black!45,fill=white] (1.8750,3.5000) rectangle (2.5000,4.0000);
+\path[draw=black!45,fill=blue!30] (1.8750,4.0000) rectangle (2.5000,4.5000);
+\path[draw=black!45,fill=white] (1.8750,4.5000) rectangle (2.5000,5.0000);
+\path[draw=black!45,fill=white] (2.5000,0.0000) rectangle (3.1250,0.5000);
+\path[draw=black!45,fill=blue!30] (2.5000,0.5000) rectangle (3.1250,1.0000);
+\path[draw=black!45,fill=blue!30] (2.5000,1.0000) rectangle (3.1250,1.5000);
+\path[draw=black!45,fill=blue!30] (2.5000,1.5000) rectangle (3.1250,2.0000);
+\path[draw=black!45,fill=blue!30] (2.5000,2.0000) rectangle (3.1250,2.5000);
+\path[draw=black!45,fill=blue!30] (2.5000,2.5000) rectangle (3.1250,3.0000);
+\path[draw=black!45,fill=blue!30] (2.5000,3.0000) rectangle (3.1250,3.5000);
+\path[draw=black!45,fill=blue!30] (2.5000,3.5000) rectangle (3.1250,4.0000);
+\path[draw=black!45,fill=blue!30] (2.5000,4.0000) rectangle (3.1250,4.5000);
+\path[draw=black!45,fill=blue!30] (2.5000,4.5000) rectangle (3.1250,5.0000);
+\path[draw=black!45,fill=blue!30] (3.1250,0.0000) rectangle (3.7500,0.5000);
+\path[draw=black!45,fill=blue!30] (3.1250,0.5000) rectangle (3.7500,1.0000);
+\path[draw=black!45,fill=white] (3.1250,1.0000) rectangle (3.7500,1.5000);
+\path[draw=black!45,fill=blue!30] (3.1250,1.5000) rectangle (3.7500,2.0000);
+\path[draw=black!45,fill=blue!30] (3.1250,2.0000) rectangle (3.7500,2.5000);
+\path[draw=black!45,fill=blue!30] (3.1250,2.5000) rectangle (3.7500,3.0000);
+\path[draw=black!45,fill=blue!30] (3.1250,3.0000) rectangle (3.7500,3.5000);
+\path[draw=black!45,fill=blue!30] (3.1250,3.5000) rectangle (3.7500,4.0000);
+\path[draw=black!45,fill=white] (3.1250,4.0000) rectangle (3.7500,4.5000);
+\path[draw=black!45,fill=blue!30] (3.1250,4.5000) rectangle (3.7500,5.0000);
+\path[draw=black!45,fill=blue!30] (3.7500,0.0000) rectangle (4.3750,0.5000);
+\path[draw=black!45,fill=white] (3.7500,0.5000) rectangle (4.3750,1.0000);
+\path[draw=black!45,fill=blue!30] (3.7500,1.0000) rectangle (4.3750,1.5000);
+\path[draw=black!45,fill=blue!30] (3.7500,1.5000) rectangle (4.3750,2.0000);
+\path[draw=black!45,fill=blue!30] (3.7500,2.0000) rectangle (4.3750,2.5000);
+\path[draw=black!45,fill=blue!30] (3.7500,2.5000) rectangle (4.3750,3.0000);
+\path[draw=black!45,fill=blue!30] (3.7500,3.0000) rectangle (4.3750,3.5000);
+\path[draw=black!45,fill=blue!30] (3.7500,3.5000) rectangle (4.3750,4.0000);
+\path[draw=black!45,fill=blue!30] (3.7500,4.0000) rectangle (4.3750,4.5000);
+\path[draw=black!45,fill=white] (3.7500,4.5000) rectangle (4.3750,5.0000);
+\path[draw=black!45,fill=blue!30] (4.3750,0.0000) rectangle (5.0000,0.5000);
+\path[draw=black!45,fill=blue!30] (4.3750,0.5000) rectangle (5.0000,1.0000);
+\path[draw=black!45,fill=white] (4.3750,1.0000) rectangle (5.0000,1.5000);
+\path[draw=black!45,fill=white] (4.3750,1.5000) rectangle (5.0000,2.0000);
+\path[draw=black!45,fill=blue!30] (4.3750,2.0000) rectangle (5.0000,2.5000);
+\path[draw=black!45,fill=blue!30] (4.3750,2.5000) rectangle (5.0000,3.0000);
+\path[draw=black!45,fill=blue!30] (4.3750,3.0000) rectangle (5.0000,3.5000);
+\path[draw=black!45,fill=blue!30] (4.3750,3.5000) rectangle (5.0000,4.0000);
+\path[draw=black!45,fill=blue!30] (4.3750,4.0000) rectangle (5.0000,4.5000);
+\path[draw=black!45,fill=blue!30] (4.3750,4.5000) rectangle (5.0000,5.0000);
+\path[draw=red!80!black,very thick] (1.2500,3.0000) rectangle (1.8750,3.5000);
+\path[draw=black!45,fill=blue!30] (6.6000,0.0000) rectangle (7.2250,0.5000);
+\path[draw=black!45,fill=white] (6.6000,0.5000) rectangle (7.2250,1.0000);
+\path[draw=black!45,fill=blue!30] (6.6000,1.0000) rectangle (7.2250,1.5000);
+\path[draw=black!45,fill=white] (6.6000,1.5000) rectangle (7.2250,2.0000);
+\path[draw=black!45,fill=blue!30] (6.6000,2.0000) rectangle (7.2250,2.5000);
+\path[draw=black!45,fill=blue!30] (6.6000,2.5000) rectangle (7.2250,3.0000);
+\path[draw=black!45,fill=blue!30] (6.6000,3.0000) rectangle (7.2250,3.5000);
+\path[draw=black!45,fill=white] (6.6000,3.5000) rectangle (7.2250,4.0000);
+\path[draw=black!45,fill=blue!30] (6.6000,4.0000) rectangle (7.2250,4.5000);
+\path[draw=black!45,fill=white] (6.6000,4.5000) rectangle (7.2250,5.0000);
+\path[draw=black!45,fill=blue!30] (7.2250,0.0000) rectangle (7.8500,0.5000);
+\path[draw=black!45,fill=blue!30] (7.2250,0.5000) rectangle (7.8500,1.0000);
+\path[draw=black!45,fill=blue!30] (7.2250,1.0000) rectangle (7.8500,1.5000);
+\path[draw=black!45,fill=blue!30] (7.2250,1.5000) rectangle (7.8500,2.0000);
+\path[draw=black!45,fill=blue!30] (7.2250,2.0000) rectangle (7.8500,2.5000);
+\path[draw=black!45,fill=blue!30] (7.2250,2.5000) rectangle (7.8500,3.0000);
+\path[draw=black!45,fill=blue!30] (7.2250,3.0000) rectangle (7.8500,3.5000);
+\path[draw=black!45,fill=white] (7.2250,3.5000) rectangle (7.8500,4.0000);
+\path[draw=black!45,fill=blue!30] (7.2250,4.0000) rectangle (7.8500,4.5000);
+\path[draw=black!45,fill=blue!30] (7.2250,4.5000) rectangle (7.8500,5.0000);
+\path[draw=black!45,fill=white] (7.8500,0.0000) rectangle (8.4750,0.5000);
+\path[draw=black!45,fill=blue!30] (7.8500,0.5000) rectangle (8.4750,1.0000);
+\path[draw=black!45,fill=blue!30] (7.8500,1.0000) rectangle (8.4750,1.5000);
+\path[draw=black!45,fill=blue!30] (7.8500,1.5000) rectangle (8.4750,2.0000);
+\path[draw=black!45,fill=blue!30] (7.8500,2.0000) rectangle (8.4750,2.5000);
+\path[draw=black!45,fill=white] (7.8500,2.5000) rectangle (8.4750,3.0000);
+\path[draw=black!45,fill=blue!30] (7.8500,3.0000) rectangle (8.4750,3.5000);
+\path[draw=black!45,fill=blue!30] (7.8500,3.5000) rectangle (8.4750,4.0000);
+\path[draw=black!45,fill=blue!30] (7.8500,4.0000) rectangle (8.4750,4.5000);
+\path[draw=black!45,fill=white] (7.8500,4.5000) rectangle (8.4750,5.0000);
+\path[draw=black!45,fill=blue!30] (8.4750,0.0000) rectangle (9.1000,0.5000);
+\path[draw=black!45,fill=blue!30] (8.4750,0.5000) rectangle (9.1000,1.0000);
+\path[draw=black!45,fill=white] (8.4750,1.0000) rectangle (9.1000,1.5000);
+\path[draw=black!45,fill=blue!30] (8.4750,1.5000) rectangle (9.1000,2.0000);
+\path[draw=black!45,fill=blue!30] (8.4750,2.0000) rectangle (9.1000,2.5000);
+\path[draw=black!45,fill=white] (8.4750,2.5000) rectangle (9.1000,3.0000);
+\path[draw=black!45,fill=blue!30] (8.4750,3.0000) rectangle (9.1000,3.5000);
+\path[draw=black!45,fill=blue!30] (8.4750,3.5000) rectangle (9.1000,4.0000);
+\path[draw=black!45,fill=blue!30] (8.4750,4.0000) rectangle (9.1000,4.5000);
+\path[draw=black!45,fill=blue!30] (8.4750,4.5000) rectangle (9.1000,5.0000);
+\path[draw=black!45,fill=blue!30] (9.1000,0.0000) rectangle (9.7250,0.5000);
+\path[draw=black!45,fill=white] (9.1000,0.5000) rectangle (9.7250,1.0000);
+\path[draw=black!45,fill=blue!30] (9.1000,1.0000) rectangle (9.7250,1.5000);
+\path[draw=black!45,fill=blue!30] (9.1000,1.5000) rectangle (9.7250,2.0000);
+\path[draw=black!45,fill=white] (9.1000,2.0000) rectangle (9.7250,2.5000);
+\path[draw=black!45,fill=white] (9.1000,2.5000) rectangle (9.7250,3.0000);
+\path[draw=black!45,fill=white] (9.1000,3.0000) rectangle (9.7250,3.5000);
+\path[draw=black!45,fill=blue!30] (9.1000,3.5000) rectangle (9.7250,4.0000);
+\path[draw=black!45,fill=blue!30] (9.1000,4.0000) rectangle (9.7250,4.5000);
+\path[draw=black!45,fill=blue!30] (9.1000,4.5000) rectangle (9.7250,5.0000);
+\path[draw=black!45,fill=blue!30] (9.7250,0.0000) rectangle (10.3500,0.5000);
+\path[draw=black!45,fill=blue!30] (9.7250,0.5000) rectangle (10.3500,1.0000);
+\path[draw=black!45,fill=blue!30] (9.7250,1.0000) rectangle (10.3500,1.5000);
+\path[draw=black!45,fill=blue!30] (9.7250,1.5000) rectangle (10.3500,2.0000);
+\path[draw=black!45,fill=blue!30] (9.7250,2.0000) rectangle (10.3500,2.5000);
+\path[draw=black!45,fill=white] (9.7250,2.5000) rectangle (10.3500,3.0000);
+\path[draw=black!45,fill=white] (9.7250,3.0000) rectangle (10.3500,3.5000);
+\path[draw=black!45,fill=blue!30] (9.7250,3.5000) rectangle (10.3500,4.0000);
+\path[draw=black!45,fill=blue!30] (9.7250,4.0000) rectangle (10.3500,4.5000);
+\path[draw=black!45,fill=blue!30] (9.7250,4.5000) rectangle (10.3500,5.0000);
+\path[draw=black!45,fill=blue!30] (10.3500,0.0000) rectangle (10.9750,0.5000);
+\path[draw=black!45,fill=blue!30] (10.3500,0.5000) rectangle (10.9750,1.0000);
+\path[draw=black!45,fill=blue!30] (10.3500,1.0000) rectangle (10.9750,1.5000);
+\path[draw=black!45,fill=white] (10.3500,1.5000) rectangle (10.9750,2.0000);
+\path[draw=black!45,fill=blue!30] (10.3500,2.0000) rectangle (10.9750,2.5000);
+\path[draw=black!45,fill=blue!30] (10.3500,2.5000) rectangle (10.9750,3.0000);
+\path[draw=black!45,fill=blue!30] (10.3500,3.0000) rectangle (10.9750,3.5000);
+\path[draw=black!45,fill=blue!30] (10.3500,3.5000) rectangle (10.9750,4.0000);
+\path[draw=black!45,fill=blue!30] (10.3500,4.0000) rectangle (10.9750,4.5000);
+\path[draw=black!45,fill=blue!30] (10.3500,4.5000) rectangle (10.9750,5.0000);
+\path[draw=black!45,fill=blue!30] (10.9750,0.0000) rectangle (11.6000,0.5000);
+\path[draw=black!45,fill=blue!30] (10.9750,0.5000) rectangle (11.6000,1.0000);
+\path[draw=black!45,fill=blue!30] (10.9750,1.0000) rectangle (11.6000,1.5000);
+\path[draw=black!45,fill=blue!30] (10.9750,1.5000) rectangle (11.6000,2.0000);
+\path[draw=black!45,fill=blue!30] (10.9750,2.0000) rectangle (11.6000,2.5000);
+\path[draw=black!45,fill=blue!30] (10.9750,2.5000) rectangle (11.6000,3.0000);
+\path[draw=black!45,fill=blue!30] (10.9750,3.0000) rectangle (11.6000,3.5000);
+\path[draw=black!45,fill=white] (10.9750,3.5000) rectangle (11.6000,4.0000);
+\path[draw=black!45,fill=blue!30] (10.9750,4.0000) rectangle (11.6000,4.5000);
+\path[draw=black!45,fill=blue!30] (10.9750,4.5000) rectangle (11.6000,5.0000);
+\path[draw=red!80!black,very thick] (6.6000,0.0000) rectangle (11.6000,5.0000);
+\draw[red!80!black,densely dashed] (1.8750,3.5000) -- (6.6000,5.0000);
+\draw[red!80!black,densely dashed] (1.8750,3.0000) -- (6.6000,0.0000);
+\node[font=\footnotesize] at (2.5000,-0.3500) {one box of scale $k$: space};
+\node[font=\footnotesize] at (9.1000,-0.3500) {one retained box, scale $k+1$};
+\node[rotate=90,font=\footnotesize] at (-0.3500,2.5000) {time};
+\end{tikzpicture}
+\caption{Two successive scales, drawn in one space coordinate (horizontal) and time (vertical); shaded boxes are retained, here with probability $0.8$. Left: a box of scale $k$ is divided into $8\times10$ boxes of scale $k+1$ (in the model, $8\times8\times10$). Right: one retained box of scale $k+1$ divided in the same way. A point lies in $A_n$ only if at every scale $0,\dots,n$ some retained box contains it.}\label{fig:boxes}
+\end{figure}
+
+\subsection*{Overview of the proof}
+
+Following the general philosophy of Benjamini, Pemantle, and Peres~\cite[Theorem~1.3, Lemma~3.1]{BPP}---who linked predictability profiles to exponential intersection tails for oriented paths on the single-scale lattice $\ZZ^3$---we construct a probability law on scale-$n$ directed lattice paths and apply a normalized second-moment argument. H\"aggstr\"om and Mossel~\cite{HM} used processes with smaller predictability profiles to study percolation clusters in thin wedges of $\ZZ^3$, and Hoffman~\cite{Hof} showed that the rate of decay they obtained is optimal. In the present multiscale setting, however, two independent paths can share required boxes across all resolutions $0 \le k \le n$, and the overlap must be controlled uniformly in both the finest scale $n$ and the macroscopic horizon $M$.
+
+For fixed $n \ge 1$ and $M \ge 2$, we build a continuous planar random guide $X_k(t)$ ($0 \le k \le n$, $t \in [0, M]$) by summing independent piecewise-linear interpolants of uniform $[-1, 1]^2$ knot vectors across layers $-L \le j \le k$, where $L = \lceil \log_{10} M \rceil$. Subtracting the value at $t = 0$ on the negative layers $j < 0$ creates large-scale spatial variation over long integer time gaps without pushing the starting point outside $S_1$. Rounding $X_n$ at fine times in rotated $\ell^1/\ell^\infty$ coordinates with alternating parity produces a valid directed lattice path $Y$ that remains within distance $2 s_k$ of $X_k(i h_k)$ on every level-$k$ time interval $I_{k, i} = [i h_k, (i+1) h_k]$ and crosses both $S_1$ and $S_M$ (Lemma~\ref{lem:geom}). Requiring all level-$k$ boxes on $I_{k, i}$ whose spatial square meets the closed $\ell^\infty$ ball of radius $2 s_k$ around $X_k(i h_k)$ uses at most $36$ boxes per interval and covers the entire interpolated path.
+
+Two independent guides share a required box on $I_{k, i}$ only if their level-$k$ guide values at $i h_k$ lie within distance $5 s_k$ (a \emph{mark}), and marks inherit upward to every coarser ancestor interval (Lemma~\ref{lem:overlap}). Two spatial dimensions supply the two strict threshold inequalities needed to control the total number of marks:
+\begin{enumerate}
+\item At scale $0$, $2H = 2\log_{10} 8 > 3/2 > 1$ makes the conditional mark probability across an integer gap $d$ summable in $d$, yielding a uniform exponential moment for the unit-scale mark count $N_0$ (Lemma~\ref{lem:unit}).
+\item Across finer scales, $10 / 8^2 = 10/64 < 1$ causes the conditional expected number of marked descendants $r = 12$ levels below a given parent interval to contract below $1/700$. Because positive layers are uncentered and their knots subdivide each parent interval cleanly, counts attached to parent intervals of the same index parity are conditionally independent given all coarser knots. Applying conditional Cauchy--Schwarz across the two parities and a convexity chord bound yields an exponential supermartingale over levels divisible by $12$ (Lemma~\ref{lem:multi}).
+\end{enumerate}
+Combining the uniform exponential moment with mark inheritance inside each $12$-level block gives $\E[p^{-|\calB \cap \calB'|}] \le 2$ for $p \ge p_*$, and Cauchy--Schwarz on the normalized retained mass completes the proof of Theorem~\ref{thm:main}.
+
+\section{Multiscale random guides and directed lattice paths}\label{sec:guides}
+
+\leavevmode\phantomsection\label{nd:30}%
+Fix integers $n \ge 1$ and $M \ge 2$, and set
+\[
+ L = \lceil \log_{10} M \rceil \ge 1, \qquad a = \frac{1}{32}.
+\]
+For every integer $j$ with $-L \le j \le n$, let $(U_{j, i})_{0 \le i \le \lceil M / h_j \rceil}$ be independent random vectors uniformly distributed on $[-1, 1]^2$, independent across all layers $j$ and independent of the box-retention environment. Let $F_j : [0, \lceil M/h_j \rceil h_j] \to [-1, 1]^2$ be the continuous piecewise-linear function interpolating $F_j(i h_j) = U_{j, i}$ at the knots $i h_j$ ($0 \le i \le \lceil M/h_j \rceil$). \leavevmode\phantomsection\label{nd:29}%
+Since $\lceil M/h_j \rceil h_j \ge M$, every $F_j$ is defined on $[0, M]$. Write $\Prob$ and $\E$ for probability and expectation with respect to the guide variables $(U_{j, i})$. Figure~\ref{fig:layers} shows the layers of one sample.
+
+\leavevmode\phantomsection\label{nd:28}%
+For $0 \le k \le n$ and $t \in [0, M]$, define the level-$k$ guide
+\[
+ X_k(t) = a \sum_{j = -L}^k s_j \bigl(F_j(t) - \ind_{\{j < 0\}} F_j(0)\bigr).
+\]
+On each knot interval $[i h_j, (i+1) h_j]$, each coordinate of $F_j$ changes by at most $2$, so each coordinate of $F_j$ is Lipschitz with constant $2/h_j$. \leavevmode\phantomsection\label{nd:27}%
+Because subtracting the constant $\ind_{\{j < 0\}} F_j(0)$ does not affect increments, for all $0 \le k \le n$ and all $t, u \in [0, M]$ with $|t - u| \le h_k$,
+\begin{equation}\label{eq:inc}
+ \norm{X_k(t) - X_k(u)}_\infty
+ \le 2 a |t - u| \sum_{j = -L}^k \frac{s_j}{h_j}
+ \le 2 a h_k \sum_{j = -L}^k \left(\frac{10}{8}\right)^j
+ \le 2 a h_k \left(\frac{10}{8}\right)^k \sum_{m = 0}^\infty \left(\frac{8}{10}\right)^m
+ = 10 a s_k.
+\end{equation}
+Moreover, for all $0 \le k \le l \le n$ and $t \in [0, M]$, every layer index $j$ with $k + 1 \le j \le l$ is strictly positive and hence uncentered, with $\norm{F_j(t)}_\infty \le 1$. Thus
+\begin{equation}\label{eq:tail}
+ \norm{X_l(t) - X_k(t)}_\infty
+ \le a \sum_{j = k + 1}^l s_j
+ \le a s_k \sum_{m = 1}^\infty 8^{-m}
+ = \frac{a s_k}{7}.
+\end{equation}
+Figure~\ref{fig:guides} shows the differences of successive guides.
+
+\leavevmode\phantomsection\label{nd:26}%
+For each $0 \le k \le n$ and $0 \le i < M 10^k$, write
+\[
+ I_{k, i} = [i h_k, (i + 1) h_k].
+\]
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[scale=0.95]
+\draw[black!35] (0.0000,-0.0000) -- (9.0000,-0.0000);
+\draw[blue!70!black,thick] (0.0000,0.6106) -- (9.0000,0.3491);
+\fill[blue!70!black] (0.0000,0.6106) circle (0.05);
+\node[right,font=\footnotesize] at (9.2500,-0.0000) {$j=-1,\ h_j=10$};
+\draw[black!35] (0.0000,-1.7000) -- (9.0000,-1.7000);
+\draw[blue!70!black,thick] (0.0000,-1.0741) -- (1.1250,-1.9273) -- (2.2500,-1.2731) -- (3.3750,-2.0325) -- (4.5000,-1.2057) -- (5.6250,-1.6482) -- (6.7500,-1.8266) -- (7.8750,-2.2978) -- (9.0000,-2.0819);
+\fill[blue!70!black] (0.0000,-1.0741) circle (0.05);
+\fill[blue!70!black] (1.1250,-1.9273) circle (0.05);
+\fill[blue!70!black] (2.2500,-1.2731) circle (0.05);
+\fill[blue!70!black] (3.3750,-2.0325) circle (0.05);
+\fill[blue!70!black] (4.5000,-1.2057) circle (0.05);
+\fill[blue!70!black] (5.6250,-1.6482) circle (0.05);
+\fill[blue!70!black] (6.7500,-1.8266) circle (0.05);
+\fill[blue!70!black] (7.8750,-2.2978) circle (0.05);
+\fill[blue!70!black] (9.0000,-2.0819) circle (0.05);
+\node[right,font=\footnotesize] at (9.2500,-1.7000) {$j=0,\ h_j=1$};
+\draw[black!35] (0.0000,-3.4000) -- (9.0000,-3.4000);
+\draw[blue!70!black,thick] (0.0000,-3.2855) -- (0.1125,-3.1338) -- (0.2250,-3.4983) -- (0.3375,-3.6994) -- (0.4500,-3.2683) -- (0.5625,-3.0520) -- (0.6750,-3.0916) -- (0.7875,-3.9985) -- (0.9000,-4.0908) -- (1.0125,-3.7927) -- (1.1250,-3.4053) -- (1.2375,-3.2602) -- (1.3500,-3.3789) -- (1.4625,-3.0664) -- (1.5750,-3.0220) -- (1.6875,-2.7592) -- (1.8000,-2.9488) -- (1.9125,-3.5856) -- (2.0250,-3.5532) -- (2.1375,-4.0272) -- (2.2500,-3.4092) -- (2.3625,-3.9348) -- (2.4750,-3.9144) -- (2.5875,-3.2183) -- (2.7000,-3.2418) -- (2.8125,-3.7567) -- (2.9250,-3.8784) -- (3.0375,-3.7184) -- (3.1500,-3.3003) -- (3.2625,-3.1502) -- (3.3750,-3.5370) -- (3.4875,-3.7709) -- (3.6000,-3.6907) -- (3.7125,-3.4876) -- (3.8250,-3.4060) -- (3.9375,-3.7002) -- (4.0500,-2.9987) -- (4.1625,-3.3476) -- (4.2750,-3.5870) -- (4.3875,-2.8503) -- (4.5000,-3.3393) -- (4.6125,-3.5435) -- (4.7250,-3.4996) -- (4.8375,-3.1715) -- (4.9500,-3.7371) -- (5.0625,-2.9628) -- (5.1750,-2.8950) -- (5.2875,-2.9071) -- (5.4000,-2.7190) -- (5.5125,-3.9561) -- (5.6250,-2.9775) -- (5.7375,-3.1799) -- (5.8500,-3.1357) -- (5.9625,-2.7583) -- (6.0750,-2.8644) -- (6.1875,-2.9764) -- (6.3000,-2.8184) -- (6.4125,-3.8738) -- (6.5250,-4.0190) -- (6.6375,-3.0940) -- (6.7500,-3.9511) -- (6.8625,-3.2981) -- (6.9750,-3.7513) -- (7.0875,-2.7049) -- (7.2000,-2.9874) -- (7.3125,-3.0480) -- (7.4250,-2.9506) -- (7.5375,-3.3128) -- (7.6500,-3.0490) -- (7.7625,-3.3468) -- (7.8750,-2.8995) -- (7.9875,-3.5556) -- (8.1000,-4.0245) -- (8.2125,-2.7501) -- (8.3250,-3.0014) -- (8.4375,-3.8331) -- (8.5500,-3.1014) -- (8.6625,-3.4364) -- (8.7750,-3.9939) -- (8.8875,-2.8371) -- (9.0000,-3.4452);
+\node[right,font=\footnotesize] at (9.2500,-3.4000) {$j=1,\ h_j=1/10$};
+\draw[black!35] (0.0000,-5.1000) -- (9.0000,-5.1000);
+\draw[blue!70!black,thick] (0.0000,-4.7051) -- (0.0112,-4.9720) -- (0.0225,-4.8810) -- (0.0338,-4.9975) -- (0.0450,-5.6171) -- (0.0563,-5.3535) -- (0.0675,-5.3236) -- (0.0788,-5.0924) -- (0.0900,-4.6017) -- (0.1012,-4.7733) -- (0.1125,-5.3218) -- (0.1237,-4.4295) -- (0.1350,-5.5341) -- (0.1462,-5.3193) -- (0.1575,-4.4013) -- (0.1687,-4.9242) -- (0.1800,-5.6391) -- (0.1913,-5.5958) -- (0.2025,-5.0018) -- (0.2137,-4.9738) -- (0.2250,-4.8271) -- (0.2362,-5.1521) -- (0.2475,-5.1257) -- (0.2588,-4.6545) -- (0.2700,-5.1953) -- (0.2812,-4.7870) -- (0.2925,-4.9995) -- (0.3038,-4.6931) -- (0.3150,-4.7059) -- (0.3262,-4.6992) -- (0.3375,-4.5618) -- (0.3488,-4.8705) -- (0.3600,-4.4171) -- (0.3713,-4.5058) -- (0.3825,-4.4340) -- (0.3937,-5.7626) -- (0.4050,-5.0485) -- (0.4163,-5.6306) -- (0.4275,-4.4001) -- (0.4388,-5.1524) -- (0.4500,-5.3726) -- (0.4612,-5.4135) -- (0.4725,-5.5811) -- (0.4838,-5.6777) -- (0.4950,-4.4925) -- (0.5062,-4.8329) -- (0.5175,-4.4937) -- (0.5287,-4.7923) -- (0.5400,-5.7632) -- (0.5513,-5.3382) -- (0.5625,-4.4829) -- (0.5737,-4.6008) -- (0.5850,-5.0507) -- (0.5963,-4.4736) -- (0.6075,-5.7162) -- (0.6188,-4.9606) -- (0.6300,-5.0555) -- (0.6412,-5.4068) -- (0.6525,-5.5307) -- (0.6637,-5.0077) -- (0.6750,-5.7286) -- (0.6863,-4.6276) -- (0.6975,-5.5977) -- (0.7087,-4.7925) -- (0.7200,-5.0025) -- (0.7313,-5.4662) -- (0.7425,-4.7201) -- (0.7538,-4.7641) -- (0.7650,-4.4142) -- (0.7762,-4.9886) -- (0.7875,-5.0125) -- (0.7987,-4.6238) -- (0.8100,-4.9095) -- (0.8213,-5.5775) -- (0.8325,-5.4501) -- (0.8438,-5.3701) -- (0.8550,-4.4925) -- (0.8662,-4.9739) -- (0.8775,-4.9373) -- (0.8888,-4.4114) -- (0.9000,-5.4205) -- (0.9113,-5.2878) -- (0.9225,-4.4696) -- (0.9337,-5.5714) -- (0.9450,-4.9732) -- (0.9562,-5.1059) -- (0.9675,-4.8922) -- (0.9788,-4.8166) -- (0.9900,-5.0079) -- (1.0012,-4.6723) -- (1.0125,-5.4138) -- (1.0237,-4.7261) -- (1.0350,-5.7144) -- (1.0463,-5.3959) -- (1.0575,-4.8352) -- (1.0687,-4.6225) -- (1.0800,-5.5838) -- (1.0913,-5.5285) -- (1.1025,-5.5550) -- (1.1138,-5.0870) -- (1.1250,-4.5761) -- (1.1362,-5.0073) -- (1.1475,-4.7100) -- (1.1587,-5.2392) -- (1.1700,-5.1334) -- (1.1813,-5.4375) -- (1.1925,-5.2750) -- (1.2038,-4.6295) -- (1.2150,-5.5713) -- (1.2263,-4.8845) -- (1.2375,-5.3003) -- (1.2488,-4.9847) -- (1.2600,-5.3677) -- (1.2712,-4.5815) -- (1.2825,-5.6283) -- (1.2937,-5.7283) -- (1.3050,-4.8124) -- (1.3162,-5.3913) -- (1.3275,-4.9779) -- (1.3387,-4.7079) -- (1.3500,-5.7568) -- (1.3613,-5.5080) -- (1.3725,-5.3377) -- (1.3838,-5.2349) -- (1.3950,-4.5499) -- (1.4062,-4.4340) -- (1.4175,-4.5359) -- (1.4287,-5.5125) -- (1.4400,-5.5175) -- (1.4512,-5.6739) -- (1.4625,-5.5141) -- (1.4738,-5.6454) -- (1.4850,-4.8046) -- (1.4963,-4.8327) -- (1.5075,-4.5346) -- (1.5188,-5.6790) -- (1.5300,-4.4738) -- (1.5413,-4.7557) -- (1.5525,-5.3740) -- (1.5637,-4.8852) -- (1.5750,-4.6788) -- (1.5862,-5.6382) -- (1.5975,-5.1915) -- (1.6087,-5.3962) -- (1.6200,-4.7432) -- (1.6312,-5.4477) -- (1.6425,-5.6198) -- (1.6538,-5.0924) -- (1.6650,-5.5602) -- (1.6763,-5.5239) -- (1.6875,-5.0324) -- (1.6987,-4.4793) -- (1.7100,-4.6131) -- (1.7212,-4.6308) -- (1.7325,-5.6639) -- (1.7438,-4.4036) -- (1.7550,-5.3162) -- (1.7663,-5.7665) -- (1.7775,-5.4637) -- (1.7888,-4.8392) -- (1.8000,-5.7383) -- (1.8113,-4.6160) -- (1.8225,-4.7040) -- (1.8337,-4.7354) -- (1.8450,-5.3974) -- (1.8562,-5.7363) -- (1.8675,-4.4024) -- (1.8787,-4.7646) -- (1.8900,-5.0231) -- (1.9012,-4.7235) -- (1.9125,-5.7011) -- (1.9238,-4.4457) -- (1.9350,-5.4182) -- (1.9463,-5.1713) -- (1.9575,-4.6654) -- (1.9688,-4.9893) -- (1.9800,-4.5237) -- (1.9912,-5.4577) -- (2.0025,-5.0721) -- (2.0137,-5.6734) -- (2.0250,-5.6778) -- (2.0362,-4.5892) -- (2.0475,-5.6890) -- (2.0587,-4.4010) -- (2.0700,-5.7176) -- (2.0813,-5.7238) -- (2.0925,-4.9603) -- (2.1038,-5.2921) -- (2.1150,-4.5014) -- (2.1262,-5.5640) -- (2.1375,-4.9599) -- (2.1487,-4.8189) -- (2.1600,-5.3926) -- (2.1713,-4.8832) -- (2.1825,-4.5605) -- (2.1938,-5.2462) -- (2.2050,-4.9235) -- (2.2163,-4.6174) -- (2.2275,-4.6774) -- (2.2388,-5.3626) -- (2.2500,-4.5725) -- (2.2612,-4.4096) -- (2.2725,-4.5657) -- (2.2837,-5.6361) -- (2.2950,-4.7548) -- (2.3062,-5.3201) -- (2.3175,-4.7583) -- (2.3287,-5.4083) -- (2.3400,-4.9185) -- (2.3512,-5.2315) -- (2.3625,-5.1140) -- (2.3737,-5.2058) -- (2.3850,-5.6634) -- (2.3962,-4.8441) -- (2.4075,-5.0163) -- (2.4187,-5.0532) -- (2.4300,-4.6497) -- (2.4413,-5.6898) -- (2.4525,-5.1491) -- (2.4638,-5.4091) -- (2.4750,-4.8411) -- (2.4863,-5.5874) -- (2.4975,-4.7400) -- (2.5088,-5.6316) -- (2.5200,-4.5814) -- (2.5312,-5.7838) -- (2.5425,-4.5368) -- (2.5537,-4.4910) -- (2.5650,-5.6051) -- (2.5762,-5.5341) -- (2.5875,-4.7065) -- (2.5987,-4.8967) -- (2.6100,-4.7819) -- (2.6212,-4.4969) -- (2.6325,-4.8376) -- (2.6438,-4.5112) -- (2.6550,-4.7661) -- (2.6663,-5.2798) -- (2.6775,-4.6542) -- (2.6888,-4.7271) -- (2.7000,-5.1075) -- (2.7113,-4.7720) -- (2.7225,-5.7468) -- (2.7338,-4.5512) -- (2.7450,-4.7358) -- (2.7563,-5.3786) -- (2.7675,-5.2884) -- (2.7788,-4.4164) -- (2.7900,-4.5819) -- (2.8013,-4.5578) -- (2.8125,-5.7257) -- (2.8237,-5.4228) -- (2.8350,-5.0946) -- (2.8462,-5.3511) -- (2.8575,-5.4146) -- (2.8687,-5.0793) -- (2.8800,-4.6437) -- (2.8912,-5.7184) -- (2.9025,-5.4751) -- (2.9137,-4.7585) -- (2.9250,-5.7492) -- (2.9362,-4.9825) -- (2.9475,-5.7605) -- (2.9587,-5.2133) -- (2.9700,-5.4769) -- (2.9812,-5.5378) -- (2.9925,-4.7142) -- (3.0038,-4.9960) -- (3.0150,-4.5337) -- (3.0263,-5.0456) -- (3.0375,-5.1241) -- (3.0488,-5.6706) -- (3.0600,-4.6939) -- (3.0713,-4.6854) -- (3.0825,-4.7198) -- (3.0938,-5.6398) -- (3.1050,-4.4675) -- (3.1162,-4.5404) -- (3.1275,-5.1381) -- (3.1387,-5.7885) -- (3.1500,-4.8145) -- (3.1612,-5.4069) -- (3.1725,-4.6919) -- (3.1837,-4.8969) -- (3.1950,-4.9080) -- (3.2063,-5.3353) -- (3.2175,-5.6223) -- (3.2288,-5.6771) -- (3.2400,-5.2113) -- (3.2513,-5.6097) -- (3.2625,-5.2382) -- (3.2738,-5.4107) -- (3.2850,-4.8717) -- (3.2963,-5.3624) -- (3.3075,-5.2739) -- (3.3188,-4.8509) -- (3.3300,-5.2695) -- (3.3413,-4.6962) -- (3.3525,-5.3450) -- (3.3638,-5.6797) -- (3.3750,-5.3726) -- (3.3862,-5.6199) -- (3.3975,-4.5597) -- (3.4087,-4.4138) -- (3.4200,-5.2781) -- (3.4312,-5.0485) -- (3.4425,-4.6749) -- (3.4537,-5.3976) -- (3.4650,-5.2435) -- (3.4762,-4.8833) -- (3.4875,-4.6349) -- (3.4987,-4.8326) -- (3.5100,-4.6145) -- (3.5212,-5.2343) -- (3.5325,-5.5500) -- (3.5437,-5.1799) -- (3.5550,-5.1634) -- (3.5663,-5.1432) -- (3.5775,-4.9555) -- (3.5888,-4.9957) -- (3.6000,-5.5062) -- (3.6113,-5.7679) -- (3.6225,-5.5285) -- (3.6338,-5.7474) -- (3.6450,-4.4318) -- (3.6562,-4.8643) -- (3.6675,-4.7091) -- (3.6787,-5.6481) -- (3.6900,-5.6206) -- (3.7012,-5.1824) -- (3.7125,-5.6690) -- (3.7237,-4.6082) -- (3.7350,-5.6770) -- (3.7462,-4.7963) -- (3.7575,-4.8584) -- (3.7688,-4.5721) -- (3.7800,-4.4196) -- (3.7913,-4.9729) -- (3.8025,-4.4416) -- (3.8138,-4.7347) -- (3.8250,-4.9816) -- (3.8363,-5.2028) -- (3.8475,-5.0009) -- (3.8588,-5.5643) -- (3.8700,-4.9361) -- (3.8813,-4.7355) -- (3.8925,-4.8712) -- (3.9038,-5.1704) -- (3.9150,-5.4551) -- (3.9263,-5.4124) -- (3.9375,-4.7814) -- (3.9487,-4.8134) -- (3.9600,-5.4347) -- (3.9712,-5.3672) -- (3.9825,-5.6853) -- (3.9937,-4.4591) -- (4.0050,-4.5021) -- (4.0162,-4.5380) -- (4.0275,-5.6613) -- (4.0388,-5.1227) -- (4.0500,-4.7424) -- (4.0613,-5.0939) -- (4.0725,-5.6347) -- (4.0838,-4.9865) -- (4.0950,-5.6370) -- (4.1063,-5.2350) -- (4.1175,-4.5583) -- (4.1288,-4.4834) -- (4.1400,-4.5277) -- (4.1513,-5.6862) -- (4.1625,-4.8131) -- (4.1738,-4.7279) -- (4.1850,-5.6718) -- (4.1963,-5.0327) -- (4.2075,-4.6740) -- (4.2188,-4.5691) -- (4.2300,-5.7974) -- (4.2412,-5.2224) -- (4.2525,-4.4653) -- (4.2637,-5.3813) -- (4.2750,-4.9113) -- (4.2862,-5.0631) -- (4.2975,-5.5578) -- (4.3087,-5.5403) -- (4.3200,-5.5551) -- (4.3312,-4.7994) -- (4.3425,-5.3927) -- (4.3537,-5.3977) -- (4.3650,-4.6479) -- (4.3762,-5.1409) -- (4.3875,-5.0142) -- (4.3987,-5.3570) -- (4.4100,-5.5197) -- (4.4213,-5.0787) -- (4.4325,-5.0168) -- (4.4438,-5.3687) -- (4.4550,-5.6741) -- (4.4663,-4.7012) -- (4.4775,-5.4920) -- (4.4888,-4.5212) -- (4.5000,-4.6329) -- (4.5112,-4.6040) -- (4.5225,-5.5588) -- (4.5338,-4.6584) -- (4.5450,-4.4762) -- (4.5562,-5.6907) -- (4.5675,-5.4170) -- (4.5788,-4.9385) -- (4.5900,-4.6997) -- (4.6013,-4.8661) -- (4.6125,-4.4958) -- (4.6238,-5.7301) -- (4.6350,-5.4222) -- (4.6463,-4.8695) -- (4.6575,-4.4430) -- (4.6688,-4.4278) -- (4.6800,-4.9270) -- (4.6913,-5.0174) -- (4.7025,-5.2857) -- (4.7138,-4.4825) -- (4.7250,-5.7170) -- (4.7363,-5.7814) -- (4.7475,-5.7700) -- (4.7588,-5.3310) -- (4.7700,-5.2403) -- (4.7812,-4.6778) -- (4.7925,-5.6629) -- (4.8037,-4.9521) -- (4.8150,-5.3110) -- (4.8262,-4.4857) -- (4.8375,-5.0010) -- (4.8487,-5.1216) -- (4.8600,-4.6109) -- (4.8712,-4.6778) -- (4.8825,-5.5953) -- (4.8937,-4.7167) -- (4.9050,-5.1071) -- (4.9162,-4.6629) -- (4.9275,-5.1294) -- (4.9387,-4.7067) -- (4.9500,-5.6925) -- (4.9612,-5.6456) -- (4.9725,-4.9910) -- (4.9837,-4.8192) -- (4.9950,-5.5448) -- (5.0063,-5.4090) -- (5.0175,-5.6990) -- (5.0287,-4.8385) -- (5.0400,-5.6247) -- (5.0513,-5.6949) -- (5.0625,-4.9537) -- (5.0737,-4.6193) -- (5.0850,-4.4020) -- (5.0963,-4.9135) -- (5.1075,-4.9097) -- (5.1187,-4.5243) -- (5.1300,-5.7987) -- (5.1413,-5.2791) -- (5.1525,-5.6395) -- (5.1638,-4.5598) -- (5.1750,-5.1850) -- (5.1863,-5.7193) -- (5.1975,-5.0493) -- (5.2088,-4.7298) -- (5.2200,-5.0616) -- (5.2313,-5.4375) -- (5.2425,-4.6649) -- (5.2538,-4.9722) -- (5.2650,-5.0750) -- (5.2763,-5.0994) -- (5.2875,-4.6189) -- (5.2988,-5.5402) -- (5.3100,-5.6781) -- (5.3213,-4.4837) -- (5.3325,-5.1741) -- (5.3438,-4.9886) -- (5.3550,-5.7581) -- (5.3662,-5.1143) -- (5.3775,-4.9301) -- (5.3887,-4.9034) -- (5.4000,-5.0715) -- (5.4112,-5.5057) -- (5.4225,-5.3627) -- (5.4337,-5.0047) -- (5.4450,-5.1486) -- (5.4562,-5.5796) -- (5.4675,-5.4724) -- (5.4787,-4.9223) -- (5.4900,-5.0430) -- (5.5012,-5.2314) -- (5.5125,-4.7976) -- (5.5237,-5.6512) -- (5.5350,-4.9287) -- (5.5462,-5.4369) -- (5.5575,-5.6065) -- (5.5688,-4.9457) -- (5.5800,-5.3718) -- (5.5912,-5.6656) -- (5.6025,-5.7473) -- (5.6138,-5.2613) -- (5.6250,-4.5189) -- (5.6362,-4.6612) -- (5.6475,-5.5426) -- (5.6588,-4.5560) -- (5.6700,-5.3488) -- (5.6812,-5.6210) -- (5.6925,-5.1908) -- (5.7038,-5.0520) -- (5.7150,-5.5400) -- (5.7263,-5.2641) -- (5.7375,-4.7704) -- (5.7488,-4.6934) -- (5.7600,-5.1260) -- (5.7713,-4.8076) -- (5.7825,-4.8038) -- (5.7938,-4.8023) -- (5.8050,-5.4737) -- (5.8163,-5.4770) -- (5.8275,-5.1443) -- (5.8388,-4.6290) -- (5.8500,-4.8716) -- (5.8613,-4.6716) -- (5.8725,-5.5783) -- (5.8838,-5.6858) -- (5.8950,-4.8975) -- (5.9062,-5.5721) -- (5.9175,-4.6126) -- (5.9287,-5.1717) -- (5.9400,-5.5444) -- (5.9512,-5.6669) -- (5.9625,-4.8855) -- (5.9737,-5.7272) -- (5.9850,-5.4996) -- (5.9962,-5.0977) -- (6.0075,-5.2906) -- (6.0187,-5.0805) -- (6.0300,-4.7956) -- (6.0412,-4.8143) -- (6.0525,-4.4052) -- (6.0637,-5.4273) -- (6.0750,-5.6366) -- (6.0862,-5.4689) -- (6.0975,-5.1766) -- (6.1087,-5.2261) -- (6.1200,-4.4284) -- (6.1313,-5.6861) -- (6.1425,-5.4805) -- (6.1537,-5.3232) -- (6.1650,-5.2249) -- (6.1763,-4.8285) -- (6.1875,-4.8966) -- (6.1987,-4.9799) -- (6.2100,-5.0569) -- (6.2213,-5.2802) -- (6.2325,-4.5672) -- (6.2437,-5.7056) -- (6.2550,-4.6881) -- (6.2663,-5.4113) -- (6.2775,-4.7709) -- (6.2888,-5.7223) -- (6.3000,-4.4412) -- (6.3113,-5.6249) -- (6.3225,-5.5586) -- (6.3338,-5.4351) -- (6.3450,-5.3105) -- (6.3563,-4.9481) -- (6.3675,-5.6894) -- (6.3788,-4.7255) -- (6.3900,-5.4762) -- (6.4013,-5.6352) -- (6.4125,-4.6636) -- (6.4238,-5.6674) -- (6.4350,-5.4072) -- (6.4463,-5.2597) -- (6.4575,-4.7366) -- (6.4688,-5.5313) -- (6.4800,-5.6312) -- (6.4912,-5.5686) -- (6.5025,-4.7879) -- (6.5137,-4.4358) -- (6.5250,-4.4614) -- (6.5362,-5.5546) -- (6.5475,-5.5453) -- (6.5587,-4.9444) -- (6.5700,-4.5837) -- (6.5812,-5.0737) -- (6.5925,-4.6507) -- (6.6037,-5.3211) -- (6.6150,-5.3408) -- (6.6262,-4.7769) -- (6.6375,-4.4635) -- (6.6487,-5.1127) -- (6.6600,-5.7987) -- (6.6712,-5.7933) -- (6.6825,-4.5931) -- (6.6938,-5.5595) -- (6.7050,-4.8650) -- (6.7162,-5.1096) -- (6.7275,-5.6228) -- (6.7388,-5.4297) -- (6.7500,-5.4769) -- (6.7612,-5.6485) -- (6.7725,-5.1842) -- (6.7838,-5.2481) -- (6.7950,-5.0140) -- (6.8062,-4.8079) -- (6.8175,-4.6095) -- (6.8288,-5.1973) -- (6.8400,-4.8880) -- (6.8513,-5.7791) -- (6.8625,-5.2796) -- (6.8738,-5.2447) -- (6.8850,-5.3281) -- (6.8963,-5.3644) -- (6.9075,-5.5228) -- (6.9188,-5.1914) -- (6.9300,-5.5434) -- (6.9413,-5.6106) -- (6.9525,-4.5331) -- (6.9638,-5.0573) -- (6.9750,-4.8898) -- (6.9863,-4.8263) -- (6.9975,-4.4439) -- (7.0088,-4.9809) -- (7.0200,-5.7944) -- (7.0312,-4.4216) -- (7.0425,-4.8019) -- (7.0537,-4.4822) -- (7.0650,-5.6860) -- (7.0762,-4.7966) -- (7.0875,-4.6533) -- (7.0987,-5.4377) -- (7.1100,-5.6243) -- (7.1212,-5.5377) -- (7.1325,-5.1875) -- (7.1437,-5.1022) -- (7.1550,-4.5795) -- (7.1662,-5.5819) -- (7.1775,-4.8217) -- (7.1887,-5.3101) -- (7.2000,-5.6464) -- (7.2112,-5.5308) -- (7.2225,-4.7347) -- (7.2337,-5.0504) -- (7.2450,-5.4723) -- (7.2563,-5.7067) -- (7.2675,-4.5816) -- (7.2787,-5.2016) -- (7.2900,-5.2021) -- (7.3013,-5.4961) -- (7.3125,-5.1189) -- (7.3237,-4.4890) -- (7.3350,-4.4872) -- (7.3463,-4.5529) -- (7.3575,-4.7111) -- (7.3687,-4.4980) -- (7.3800,-5.4498) -- (7.3913,-5.1867) -- (7.4025,-4.4049) -- (7.4138,-4.6389) -- (7.4250,-5.6312) -- (7.4363,-5.5878) -- (7.4475,-5.0457) -- (7.4588,-4.7931) -- (7.4700,-5.5197) -- (7.4813,-5.4317) -- (7.4925,-4.5639) -- (7.5038,-4.6002) -- (7.5150,-5.2030) -- (7.5263,-4.9657) -- (7.5375,-4.4239) -- (7.5488,-4.4930) -- (7.5600,-5.4883) -- (7.5713,-5.6061) -- (7.5825,-5.1940) -- (7.5938,-4.8098) -- (7.6050,-5.5900) -- (7.6162,-4.9758) -- (7.6275,-4.7872) -- (7.6387,-4.8688) -- (7.6500,-4.9452) -- (7.6612,-5.6976) -- (7.6725,-4.9269) -- (7.6837,-4.5064) -- (7.6950,-5.6855) -- (7.7062,-4.4414) -- (7.7175,-4.6712) -- (7.7287,-5.7705) -- (7.7400,-4.8337) -- (7.7512,-5.6222) -- (7.7625,-4.9360) -- (7.7737,-5.2793) -- (7.7850,-4.8000) -- (7.7962,-4.6029) -- (7.8075,-5.7259) -- (7.8188,-5.3659) -- (7.8300,-4.8546) -- (7.8412,-4.5551) -- (7.8525,-5.3817) -- (7.8638,-5.6253) -- (7.8750,-5.5568) -- (7.8862,-5.2856) -- (7.8975,-5.7982) -- (7.9088,-4.8551) -- (7.9200,-4.4912) -- (7.9312,-4.7475) -- (7.9425,-5.0357) -- (7.9538,-5.6558) -- (7.9650,-5.4097) -- (7.9763,-4.6899) -- (7.9875,-4.7635) -- (7.9988,-4.9114) -- (8.0100,-5.2613) -- (8.0213,-5.1615) -- (8.0325,-5.4504) -- (8.0438,-5.4944) -- (8.0550,-4.9902) -- (8.0663,-5.7061) -- (8.0775,-5.4510) -- (8.0888,-4.8819) -- (8.1000,-4.7618) -- (8.1113,-4.4290) -- (8.1225,-4.4116) -- (8.1338,-5.7212) -- (8.1450,-5.6676) -- (8.1562,-5.4154) -- (8.1675,-4.9195) -- (8.1787,-5.6262) -- (8.1900,-4.8352) -- (8.2012,-5.3318) -- (8.2125,-4.9396) -- (8.2237,-4.4183) -- (8.2350,-4.9840) -- (8.2462,-4.6199) -- (8.2575,-4.4443) -- (8.2687,-5.0329) -- (8.2800,-5.0365) -- (8.2912,-4.5406) -- (8.3025,-4.5501) -- (8.3137,-5.3002) -- (8.3250,-5.1196) -- (8.3362,-5.6220) -- (8.3475,-5.0493) -- (8.3588,-4.7978) -- (8.3700,-4.7592) -- (8.3812,-4.6356) -- (8.3925,-4.5186) -- (8.4038,-4.8459) -- (8.4150,-5.2590) -- (8.4262,-4.5514) -- (8.4375,-5.4366) -- (8.4488,-4.8355) -- (8.4600,-4.8911) -- (8.4712,-5.4449) -- (8.4825,-5.0957) -- (8.4938,-4.8677) -- (8.5050,-5.6888) -- (8.5162,-5.6966) -- (8.5275,-5.6395) -- (8.5388,-5.7434) -- (8.5500,-4.8091) -- (8.5613,-5.6097) -- (8.5725,-4.9021) -- (8.5838,-4.9219) -- (8.5950,-5.4172) -- (8.6063,-5.4670) -- (8.6175,-4.7888) -- (8.6288,-5.5462) -- (8.6400,-5.7424) -- (8.6513,-4.9563) -- (8.6625,-4.5905) -- (8.6738,-4.7555) -- (8.6850,-5.2337) -- (8.6963,-5.5899) -- (8.7075,-5.4804) -- (8.7188,-5.3451) -- (8.7300,-4.7777) -- (8.7412,-5.1168) -- (8.7525,-4.6758) -- (8.7637,-4.6572) -- (8.7750,-5.4236) -- (8.7862,-5.6729) -- (8.7975,-5.0620) -- (8.8087,-5.0925) -- (8.8200,-5.5462) -- (8.8312,-5.5469) -- (8.8425,-5.0082) -- (8.8537,-4.5650) -- (8.8650,-4.5128) -- (8.8762,-4.7562) -- (8.8875,-5.0679) -- (8.8987,-4.6352) -- (8.9100,-5.5107) -- (8.9213,-5.1578) -- (8.9325,-5.3582) -- (8.9437,-5.1129) -- (8.9550,-4.8446) -- (8.9663,-5.1176) -- (8.9775,-4.8262) -- (8.9887,-4.6120) -- (9.0000,-5.3313);
+\node[right,font=\footnotesize] at (9.2500,-5.1000) {$j=2,\ h_j=1/100$};
+\node[font=\footnotesize] at (0.0000,-6.1000) {$0$};
+\node[font=\footnotesize] at (9.0000,-6.1000) {$t=8$};
+\end{tikzpicture}
+\caption{First coordinate of the piecewise-linear layers $F_j$ on $[0,8]$ for one sample with $n=3$, $M=8$, $L=1$; dots are knots. The knot spacing $h_j$ is divided by $10$ from each layer to the next. The second knot of layer $-1$ is at time $10$, outside the window.}\label{fig:layers}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[scale=0.92]
+\draw[black!35] (0.0000,-0.0000) -- (10.0000,-0.0000);
+\draw[blue!70!black,thick] (0.0000,0.2150) -- (0.0417,0.2023) -- (0.0833,0.1895) -- (0.1250,0.1768) -- (0.1667,0.1640) -- (0.2083,0.1512) -- (0.2500,0.1385) -- (0.2917,0.1257) -- (0.3333,0.1129) -- (0.3750,0.1002) -- (0.4167,0.0874) -- (0.4583,0.0746) -- (0.5000,0.0619) -- (0.5417,0.0491) -- (0.5833,0.0363) -- (0.6250,0.0236) -- (0.6667,0.0108) -- (0.7083,-0.0020) -- (0.7500,-0.0147) -- (0.7917,-0.0275) -- (0.8333,-0.0403) -- (0.8750,-0.0530) -- (0.9167,-0.0658) -- (0.9583,-0.0786) -- (1.0000,-0.0913) -- (1.0417,-0.1041) -- (1.0833,-0.1169) -- (1.1250,-0.1296) -- (1.1667,-0.1424) -- (1.2083,-0.1552) -- (1.2500,-0.1679) -- (1.2917,-0.1634) -- (1.3333,-0.1589) -- (1.3750,-0.1544) -- (1.4167,-0.1500) -- (1.4583,-0.1455) -- (1.5000,-0.1410) -- (1.5417,-0.1365) -- (1.5833,-0.1320) -- (1.6250,-0.1275) -- (1.6667,-0.1230) -- (1.7083,-0.1185) -- (1.7500,-0.1140) -- (1.7917,-0.1095) -- (1.8333,-0.1050) -- (1.8750,-0.1005) -- (1.9167,-0.0960) -- (1.9583,-0.0915) -- (2.0000,-0.0870) -- (2.0417,-0.0825) -- (2.0833,-0.0780) -- (2.1250,-0.0735) -- (2.1667,-0.0690) -- (2.2083,-0.0645) -- (2.2500,-0.0600) -- (2.2917,-0.0555) -- (2.3333,-0.0510) -- (2.3750,-0.0465) -- (2.4167,-0.0420) -- (2.4583,-0.0375) -- (2.5000,-0.0330) -- (2.5417,-0.0447) -- (2.5833,-0.0564) -- (2.6250,-0.0681) -- (2.6667,-0.0798) -- (2.7083,-0.0915) -- (2.7500,-0.1032) -- (2.7917,-0.1149) -- (2.8333,-0.1266) -- (2.8750,-0.1383) -- (2.9167,-0.1500) -- (2.9583,-0.1616) -- (3.0000,-0.1733) -- (3.0417,-0.1850) -- (3.0833,-0.1967) -- (3.1250,-0.2084) -- (3.1667,-0.2201) -- (3.2083,-0.2318) -- (3.2500,-0.2435) -- (3.2917,-0.2552) -- (3.3333,-0.2669) -- (3.3750,-0.2786) -- (3.4167,-0.2902) -- (3.4583,-0.3019) -- (3.5000,-0.3136) -- (3.5417,-0.3253) -- (3.5833,-0.3370) -- (3.6250,-0.3487) -- (3.6667,-0.3604) -- (3.7083,-0.3721) -- (3.7500,-0.3838) -- (3.7917,-0.3773) -- (3.8333,-0.3708) -- (3.8750,-0.3644) -- (3.9167,-0.3579) -- (3.9583,-0.3514) -- (4.0000,-0.3449) -- (4.0417,-0.3385) -- (4.0833,-0.3320) -- (4.1250,-0.3255) -- (4.1667,-0.3190) -- (4.2083,-0.3126) -- (4.2500,-0.3061) -- (4.2917,-0.2996) -- (4.3333,-0.2932) -- (4.3750,-0.2867) -- (4.4167,-0.2802) -- (4.4583,-0.2737) -- (4.5000,-0.2673) -- (4.5417,-0.2608) -- (4.5833,-0.2543) -- (4.6250,-0.2478) -- (4.6667,-0.2414) -- (4.7083,-0.2349) -- (4.7500,-0.2284) -- (4.7917,-0.2219) -- (4.8333,-0.2155) -- (4.8750,-0.2090) -- (4.9167,-0.2025) -- (4.9583,-0.1961) -- (5.0000,-0.1896) -- (5.0417,-0.1976) -- (5.0833,-0.2057) -- (5.1250,-0.2138) -- (5.1667,-0.2218) -- (5.2083,-0.2299) -- (5.2500,-0.2380) -- (5.2917,-0.2460) -- (5.3333,-0.2541) -- (5.3750,-0.2621) -- (5.4167,-0.2702) -- (5.4583,-0.2783) -- (5.5000,-0.2863) -- (5.5417,-0.2944) -- (5.5833,-0.3025) -- (5.6250,-0.3105) -- (5.6667,-0.3186) -- (5.7083,-0.3266) -- (5.7500,-0.3347) -- (5.7917,-0.3428) -- (5.8333,-0.3508) -- (5.8750,-0.3589) -- (5.9167,-0.3669) -- (5.9583,-0.3750) -- (6.0000,-0.3831) -- (6.0417,-0.3911) -- (6.0833,-0.3992) -- (6.1250,-0.4073) -- (6.1667,-0.4153) -- (6.2083,-0.4234) -- (6.2500,-0.4314) -- (6.2917,-0.4365) -- (6.3333,-0.4415) -- (6.3750,-0.4466) -- (6.4167,-0.4516) -- (6.4583,-0.4566) -- (6.5000,-0.4617) -- (6.5417,-0.4667) -- (6.5833,-0.4718) -- (6.6250,-0.4768) -- (6.6667,-0.4818) -- (6.7083,-0.4869) -- (6.7500,-0.4919) -- (6.7917,-0.4969) -- (6.8333,-0.5020) -- (6.8750,-0.5070) -- (6.9167,-0.5121) -- (6.9583,-0.5171) -- (7.0000,-0.5221) -- (7.0417,-0.5272) -- (7.0833,-0.5322) -- (7.1250,-0.5373) -- (7.1667,-0.5423) -- (7.2083,-0.5473) -- (7.2500,-0.5524) -- (7.2917,-0.5574) -- (7.3333,-0.5624) -- (7.3750,-0.5675) -- (7.4167,-0.5725) -- (7.4583,-0.5776) -- (7.5000,-0.5826) -- (7.5417,-0.5910) -- (7.5833,-0.5994) -- (7.6250,-0.6078) -- (7.6667,-0.6162) -- (7.7083,-0.6245) -- (7.7500,-0.6329) -- (7.7917,-0.6413) -- (7.8333,-0.6497) -- (7.8750,-0.6581) -- (7.9167,-0.6665) -- (7.9583,-0.6749) -- (8.0000,-0.6833) -- (8.0417,-0.6917) -- (8.0833,-0.7001) -- (8.1250,-0.7085) -- (8.1667,-0.7168) -- (8.2083,-0.7252) -- (8.2500,-0.7336) -- (8.2917,-0.7420) -- (8.3333,-0.7504) -- (8.3750,-0.7588) -- (8.4167,-0.7672) -- (8.4583,-0.7756) -- (8.5000,-0.7840) -- (8.5417,-0.7924) -- (8.5833,-0.8008) -- (8.6250,-0.8091) -- (8.6667,-0.8175) -- (8.7083,-0.8259) -- (8.7500,-0.8343) -- (8.7917,-0.8348) -- (8.8333,-0.8354) -- (8.8750,-0.8359) -- (8.9167,-0.8364) -- (8.9583,-0.8369) -- (9.0000,-0.8375) -- (9.0417,-0.8380) -- (9.0833,-0.8385) -- (9.1250,-0.8390) -- (9.1667,-0.8395) -- (9.2083,-0.8401) -- (9.2500,-0.8406) -- (9.2917,-0.8411) -- (9.3333,-0.8416) -- (9.3750,-0.8422) -- (9.4167,-0.8427) -- (9.4583,-0.8432) -- (9.5000,-0.8437) -- (9.5417,-0.8443) -- (9.5833,-0.8448) -- (9.6250,-0.8453) -- (9.6667,-0.8458) -- (9.7083,-0.8463) -- (9.7500,-0.8469) -- (9.7917,-0.8474) -- (9.8333,-0.8479) -- (9.8750,-0.8484) -- (9.9167,-0.8490) -- (9.9583,-0.8495) -- (10.0000,-0.8500);
+\node[left,font=\footnotesize] at (-0.3000,-0.0000) {$X_0$};
+\node[right,font=\footnotesize] at (10.1500,-0.3500) {$0\le t\le 8$};
+\draw[black!35] (0.0000,-2.3000) -- (10.0000,-2.3000);
+\draw[black!40,densely dashed] (0.0000,-3.1500) -- (10.0000,-3.1500);
+\draw[black!40,densely dashed] (0.0000,-1.4500) -- (10.0000,-1.4500);
+\node[right,font=\footnotesize] at (10.1500,-1.4500) {$a\,s_{1}$};
+\draw[red!75!black,thick] (0.0000,-2.1610) -- (0.0312,-2.1150) -- (0.0625,-2.0689) -- (0.0938,-2.0228) -- (0.1250,-1.9767) -- (0.1562,-2.0874) -- (0.1875,-2.1981) -- (0.2188,-2.3088) -- (0.2500,-2.4194) -- (0.2812,-2.4805) -- (0.3125,-2.5415) -- (0.3438,-2.6025) -- (0.3750,-2.6635) -- (0.4062,-2.5327) -- (0.4375,-2.4018) -- (0.4688,-2.2710) -- (0.5000,-2.1401) -- (0.5312,-2.0744) -- (0.5625,-2.0087) -- (0.5938,-1.9431) -- (0.6250,-1.8774) -- (0.6562,-1.8894) -- (0.6875,-1.9014) -- (0.7188,-1.9135) -- (0.7500,-1.9255) -- (0.7812,-2.2008) -- (0.8125,-2.4761) -- (0.8438,-2.7514) -- (0.8750,-3.0267) -- (0.9062,-3.0548) -- (0.9375,-3.0828) -- (0.9688,-3.1108) -- (1.0000,-3.1388) -- (1.0312,-3.0483) -- (1.0625,-2.9578) -- (1.0938,-2.8673) -- (1.1250,-2.7769) -- (1.1562,-2.6593) -- (1.1875,-2.5417) -- (1.2188,-2.4241) -- (1.2500,-2.3065) -- (1.2812,-2.2624) -- (1.3125,-2.2184) -- (1.3438,-2.1743) -- (1.3750,-2.1303) -- (1.4062,-2.1663) -- (1.4375,-2.2023) -- (1.4688,-2.2384) -- (1.5000,-2.2744) -- (1.5312,-2.1795) -- (1.5625,-2.0847) -- (1.5938,-1.9898) -- (1.6250,-1.8949) -- (1.6562,-1.8814) -- (1.6875,-1.8679) -- (1.7188,-1.8545) -- (1.7500,-1.8410) -- (1.7812,-1.7612) -- (1.8125,-1.6815) -- (1.8438,-1.6017) -- (1.8750,-1.5219) -- (1.9062,-1.5795) -- (1.9375,-1.6370) -- (1.9688,-1.6945) -- (2.0000,-1.7521) -- (2.0312,-1.9454) -- (2.0625,-2.1387) -- (2.0938,-2.3320) -- (2.1250,-2.5253) -- (2.1562,-2.5155) -- (2.1875,-2.5057) -- (2.2188,-2.4959) -- (2.2500,-2.4861) -- (2.2812,-2.6299) -- (2.3125,-2.7738) -- (2.3438,-2.9177) -- (2.3750,-3.0616) -- (2.4062,-2.8740) -- (2.4375,-2.6864) -- (2.4688,-2.4988) -- (2.5000,-2.3112) -- (2.5312,-2.4708) -- (2.5625,-2.6303) -- (2.5938,-2.7899) -- (2.6250,-2.9494) -- (2.6562,-2.9432) -- (2.6875,-2.9370) -- (2.7188,-2.9308) -- (2.7500,-2.9246) -- (2.7812,-2.7133) -- (2.8125,-2.5020) -- (2.8438,-2.2906) -- (2.8750,-2.0793) -- (2.9062,-2.0865) -- (2.9375,-2.0936) -- (2.9688,-2.1008) -- (3.0000,-2.1079) -- (3.0312,-2.2642) -- (3.0625,-2.4205) -- (3.0938,-2.5768) -- (3.1250,-2.7332) -- (3.1562,-2.7701) -- (3.1875,-2.8071) -- (3.2188,-2.8440) -- (3.2500,-2.8810) -- (3.2812,-2.8324) -- (3.3125,-2.7838) -- (3.3438,-2.7352) -- (3.3750,-2.6867) -- (3.4062,-2.5597) -- (3.4375,-2.4328) -- (3.4688,-2.3058) -- (3.5000,-2.1789) -- (3.5312,-2.1333) -- (3.5625,-2.0878) -- (3.5938,-2.0423) -- (3.6250,-1.9967) -- (3.6562,-2.1141) -- (3.6875,-2.2315) -- (3.7188,-2.3489) -- (3.7500,-2.4663) -- (3.7812,-2.5373) -- (3.8125,-2.6083) -- (3.8438,-2.6793) -- (3.8750,-2.7503) -- (3.9062,-2.7260) -- (3.9375,-2.7017) -- (3.9688,-2.6773) -- (4.0000,-2.6530) -- (4.0312,-2.5913) -- (4.0625,-2.5297) -- (4.0938,-2.4680) -- (4.1250,-2.4063) -- (4.1562,-2.3816) -- (4.1875,-2.3568) -- (4.2188,-2.3321) -- (4.2500,-2.3073) -- (4.2812,-2.3966) -- (4.3125,-2.4859) -- (4.3438,-2.5753) -- (4.3750,-2.6646) -- (4.4062,-2.4516) -- (4.4375,-2.2386) -- (4.4688,-2.0257) -- (4.5000,-1.8127) -- (4.5312,-1.9186) -- (4.5625,-2.0245) -- (4.5938,-2.1304) -- (4.6250,-2.2363) -- (4.6562,-2.3090) -- (4.6875,-2.3817) -- (4.7188,-2.4544) -- (4.7500,-2.5270) -- (4.7812,-2.3034) -- (4.8125,-2.0798) -- (4.8438,-1.8561) -- (4.8750,-1.6325) -- (4.9062,-1.7809) -- (4.9375,-1.9294) -- (4.9688,-2.0779) -- (5.0000,-2.2263) -- (5.0312,-2.2883) -- (5.0625,-2.3503) -- (5.0938,-2.4123) -- (5.1250,-2.4742) -- (5.1562,-2.4609) -- (5.1875,-2.4476) -- (5.2188,-2.4343) -- (5.2500,-2.4210) -- (5.2812,-2.3214) -- (5.3125,-2.2218) -- (5.3438,-2.1222) -- (5.3750,-2.0226) -- (5.4062,-2.1943) -- (5.4375,-2.3660) -- (5.4688,-2.5377) -- (5.5000,-2.7094) -- (5.5312,-2.4743) -- (5.5625,-2.2393) -- (5.5938,-2.0042) -- (5.6250,-1.7692) -- (5.6562,-1.7486) -- (5.6875,-1.7280) -- (5.7188,-1.7074) -- (5.7500,-1.6868) -- (5.7812,-1.6905) -- (5.8125,-1.6941) -- (5.8438,-1.6978) -- (5.8750,-1.7014) -- (5.9062,-1.6443) -- (5.9375,-1.5872) -- (5.9688,-1.5301) -- (6.0000,-1.4730) -- (6.0312,-1.8486) -- (6.0625,-2.2241) -- (6.0938,-2.5997) -- (6.1250,-2.9752) -- (6.1562,-2.6782) -- (6.1875,-2.3811) -- (6.2188,-2.0840) -- (6.2500,-1.7869) -- (6.2812,-1.8484) -- (6.3125,-1.9098) -- (6.3438,-1.9713) -- (6.3750,-2.0328) -- (6.4062,-2.0193) -- (6.4375,-2.0059) -- (6.4688,-1.9925) -- (6.5000,-1.9790) -- (6.5312,-1.8645) -- (6.5625,-1.7499) -- (6.5938,-1.6354) -- (6.6250,-1.5208) -- (6.6562,-1.5530) -- (6.6875,-1.5852) -- (6.7188,-1.6174) -- (6.7500,-1.6497) -- (6.7812,-1.6836) -- (6.8125,-1.7176) -- (6.8438,-1.7516) -- (6.8750,-1.7856) -- (6.9062,-1.7376) -- (6.9375,-1.6897) -- (6.9688,-1.6418) -- (7.0000,-1.5938) -- (7.0312,-1.9142) -- (7.0625,-2.2346) -- (7.0938,-2.5549) -- (7.1250,-2.8753) -- (7.1562,-2.9194) -- (7.1875,-2.9635) -- (7.2188,-3.0076) -- (7.2500,-3.0517) -- (7.2812,-2.7709) -- (7.3125,-2.4901) -- (7.3438,-2.2093) -- (7.3750,-1.9285) -- (7.4062,-2.1886) -- (7.4375,-2.4488) -- (7.4688,-2.7090) -- (7.5000,-2.9692) -- (7.5312,-2.7710) -- (7.5625,-2.5727) -- (7.5938,-2.3745) -- (7.6250,-2.1762) -- (7.6562,-2.3138) -- (7.6875,-2.4514) -- (7.7188,-2.5890) -- (7.7500,-2.7266) -- (7.7812,-2.4089) -- (7.8125,-2.0913) -- (7.8438,-1.7736) -- (7.8750,-1.4559) -- (7.9062,-1.5417) -- (7.9375,-1.6275) -- (7.9688,-1.7132) -- (8.0000,-1.7990) -- (8.0312,-1.8174) -- (8.0625,-1.8358) -- (8.0938,-1.8542) -- (8.1250,-1.8726) -- (8.1562,-1.8430) -- (8.1875,-1.8135) -- (8.2188,-1.7839) -- (8.2500,-1.7543) -- (8.2812,-1.8642) -- (8.3125,-1.9742) -- (8.3438,-2.0841) -- (8.3750,-2.1941) -- (8.4062,-2.1140) -- (8.4375,-2.0339) -- (8.4688,-1.9538) -- (8.5000,-1.8737) -- (8.5312,-1.9641) -- (8.5625,-2.0546) -- (8.5938,-2.1450) -- (8.6250,-2.2354) -- (8.6562,-2.0996) -- (8.6875,-1.9638) -- (8.7188,-1.8280) -- (8.7500,-1.6922) -- (8.7812,-1.8914) -- (8.8125,-2.0906) -- (8.8438,-2.2898) -- (8.8750,-2.4890) -- (8.9062,-2.6313) -- (8.9375,-2.7737) -- (8.9688,-2.9160) -- (9.0000,-3.0584) -- (9.0312,-2.6715) -- (9.0625,-2.2846) -- (9.0938,-1.8977) -- (9.1250,-1.5109) -- (9.1562,-1.5871) -- (9.1875,-1.6634) -- (9.2188,-1.7397) -- (9.2500,-1.8160) -- (9.2812,-2.0685) -- (9.3125,-2.3210) -- (9.3438,-2.5734) -- (9.3750,-2.8259) -- (9.4062,-2.6038) -- (9.4375,-2.3817) -- (9.4688,-2.1596) -- (9.5000,-1.9375) -- (9.5312,-2.0392) -- (9.5625,-2.1408) -- (9.5938,-2.2425) -- (9.6250,-2.3442) -- (9.6562,-2.5135) -- (9.6875,-2.6827) -- (9.7188,-2.8520) -- (9.7500,-3.0212) -- (9.7812,-2.6700) -- (9.8125,-2.3188) -- (9.8438,-1.9676) -- (9.8750,-1.6164) -- (9.9062,-1.8010) -- (9.9375,-1.9857) -- (9.9688,-2.1703) -- (10.0000,-2.3549);
+\node[left,font=\footnotesize] at (-0.3000,-2.3000) {$X_1-X_0$};
+\node[right,font=\footnotesize] at (10.1500,-2.6500) {$0\le t\le 8$};
+\draw[black!35] (0.0000,-4.6000) -- (10.0000,-4.6000);
+\draw[black!40,densely dashed] (0.0000,-5.4500) -- (10.0000,-5.4500);
+\draw[black!40,densely dashed] (0.0000,-3.7500) -- (10.0000,-3.7500);
+\node[right,font=\footnotesize] at (10.1500,-3.7500) {$a\,s_{2}$};
+\draw[green!45!black,thick] (0.0000,-4.1205) -- (0.0500,-4.2826) -- (0.1000,-4.4446) -- (0.1500,-4.3893) -- (0.2000,-4.3340) -- (0.2500,-4.4048) -- (0.3000,-4.4756) -- (0.3500,-4.8517) -- (0.4000,-5.2279) -- (0.4500,-5.0679) -- (0.5000,-4.9079) -- (0.5500,-4.8897) -- (0.6000,-4.8715) -- (0.6500,-4.7311) -- (0.7000,-4.5907) -- (0.7500,-4.2928) -- (0.8000,-3.9949) -- (0.8500,-4.0991) -- (0.9000,-4.2033) -- (0.9500,-4.5363) -- (1.0000,-4.8693) -- (1.0500,-4.3275) -- (1.1000,-3.7858) -- (1.1500,-4.4565) -- (1.2000,-5.1272) -- (1.2500,-4.9967) -- (1.3000,-4.8663) -- (1.3500,-4.3090) -- (1.4000,-3.7516) -- (1.4500,-4.0690) -- (1.5000,-4.3865) -- (1.5500,-4.8205) -- (1.6000,-5.2546) -- (1.6500,-5.2283) -- (1.7000,-5.2021) -- (1.7500,-4.8414) -- (1.8000,-4.4807) -- (1.8500,-4.4637) -- (1.9000,-4.4467) -- (1.9500,-4.3577) -- (2.0000,-4.2686) -- (2.0500,-4.4659) -- (2.1000,-4.6632) -- (2.1500,-4.6472) -- (2.2000,-4.6312) -- (2.2500,-4.3451) -- (2.3000,-4.0591) -- (2.3500,-4.3874) -- (2.4000,-4.7158) -- (2.4500,-4.4679) -- (2.5000,-4.2200) -- (2.5500,-4.3490) -- (2.6000,-4.4780) -- (2.6500,-4.2920) -- (2.7000,-4.1059) -- (2.7500,-4.1137) -- (2.8000,-4.1214) -- (2.8500,-4.1174) -- (2.9000,-4.1134) -- (2.9500,-4.0299) -- (3.0000,-3.9465) -- (3.0500,-4.1339) -- (3.1000,-4.3213) -- (3.1500,-4.0460) -- (3.2000,-3.7707) -- (3.2500,-3.8246) -- (3.3000,-3.8785) -- (3.3500,-3.8349) -- (3.4000,-3.7913) -- (3.4500,-4.5980) -- (3.5000,-5.4046) -- (3.5500,-4.9710) -- (3.6000,-4.5374) -- (3.6500,-4.8909) -- (3.7000,-5.2443) -- (3.7500,-4.4972) -- (3.8000,-3.7502) -- (3.8500,-4.2069) -- (3.9000,-4.6637) -- (3.9500,-4.7973) -- (4.0000,-4.9310) -- (4.0500,-4.9558) -- (4.1000,-4.9806) -- (4.1500,-5.0824) -- (4.2000,-5.1842) -- (4.2500,-5.2429) -- (4.3000,-5.3015) -- (4.3500,-4.5819) -- (4.4000,-3.8624) -- (4.4500,-4.0690) -- (4.5000,-4.2756) -- (4.5500,-4.0697) -- (4.6000,-3.8637) -- (4.6500,-4.0451) -- (4.7000,-4.2264) -- (4.7500,-4.8159) -- (4.8000,-5.4054) -- (4.8500,-5.1473) -- (4.9000,-4.8893) -- (4.9500,-4.3699) -- (5.0000,-3.8506) -- (5.0500,-3.9223) -- (5.1000,-3.9939) -- (5.1500,-4.2670) -- (5.2000,-4.5401) -- (5.2500,-4.1897) -- (5.3000,-3.8394) -- (5.3500,-4.5938) -- (5.4000,-5.3483) -- (5.4500,-4.8895) -- (5.5000,-4.4308) -- (5.5500,-4.4884) -- (5.6000,-4.5460) -- (5.6500,-4.7593) -- (5.7000,-4.9726) -- (5.7500,-5.0478) -- (5.8000,-5.1230) -- (5.8500,-4.8055) -- (5.9000,-4.4880) -- (5.9500,-4.9256) -- (6.0000,-5.3633) -- (6.0500,-4.6949) -- (6.1000,-4.0264) -- (6.1500,-4.6154) -- (6.2000,-5.2043) -- (6.2500,-4.7155) -- (6.3000,-4.2266) -- (6.3500,-4.3541) -- (6.4000,-4.4816) -- (6.4500,-4.7632) -- (6.5000,-5.0447) -- (6.5500,-4.5917) -- (6.6000,-4.1387) -- (6.6500,-4.1654) -- (6.7000,-4.1922) -- (6.7500,-3.9797) -- (6.8000,-3.7673) -- (6.8500,-4.1160) -- (6.9000,-4.4647) -- (6.9500,-4.4792) -- (7.0000,-4.4937) -- (7.0500,-4.2577) -- (7.1000,-4.0217) -- (7.1500,-4.1952) -- (7.2000,-4.3687) -- (7.2500,-4.7742) -- (7.3000,-5.1798) -- (7.3500,-5.1024) -- (7.4000,-5.0251) -- (7.4500,-4.9765) -- (7.5000,-4.9279) -- (7.5500,-4.3951) -- (7.6000,-3.8624) -- (7.6500,-4.1546) -- (7.7000,-4.4468) -- (7.7500,-4.4246) -- (7.8000,-4.4025) -- (7.8500,-4.0832) -- (7.9000,-3.7639) -- (7.9500,-4.3765) -- (8.0000,-4.9891) -- (8.0500,-4.9086) -- (8.1000,-4.8281) -- (8.1500,-4.3313) -- (8.2000,-3.8346) -- (8.2500,-4.5035) -- (8.3000,-5.1725) -- (8.3500,-4.8093) -- (8.4000,-4.4461) -- (8.4500,-4.5266) -- (8.5000,-4.6071) -- (8.5500,-4.4774) -- (8.6000,-4.3476) -- (8.6500,-4.3017) -- (8.7000,-4.2558) -- (8.7500,-4.3720) -- (8.8000,-4.4881) -- (8.8500,-4.2844) -- (8.9000,-4.0806) -- (8.9500,-4.5309) -- (9.0000,-4.9811) -- (9.0500,-4.5635) -- (9.1000,-4.1459) -- (9.1500,-4.7460) -- (9.2000,-5.3460) -- (9.2500,-5.1527) -- (9.3000,-4.9593) -- (9.3500,-4.6189) -- (9.4000,-4.2784) -- (9.4500,-4.1493) -- (9.5000,-4.0202) -- (9.5500,-4.6038) -- (9.6000,-5.1874) -- (9.6500,-5.1539) -- (9.7000,-5.1203) -- (9.7500,-5.1364) -- (9.8000,-5.1525) -- (9.8500,-4.8684) -- (9.9000,-4.5843) -- (9.9500,-4.2741) -- (10.0000,-3.9639);
+\node[left,font=\footnotesize] at (-0.3000,-4.6000) {$X_2-X_1$};
+\node[right,font=\footnotesize] at (10.1500,-4.9500) {$0\le t\le 1$};
+\end{tikzpicture}
+\caption{First coordinate of $X_0$, $X_1-X_0$ and $X_2-X_1$ for the same sample. The dashed lines mark $\pm a s_1$ and $\pm a s_2$, the largest size of one layer. Each row has its own vertical scale, and the last row shows $0\le t\le1$ only.}\label{fig:guides}
+\end{figure}
+
+\begin{lemma}\label{lem:geom}
+There exists a directed lattice path at scale $n$ whose interpolated image $\{(Y(t), t) : t \in [0, M]\}$ meets both $S_1$ and $S_M$ and satisfies
+\begin{equation}\label{eq:tube}
+ \norm{Y(t) - X_k(i h_k)}_\infty \le 2 s_k
+ \qquad \text{for all } 0 \le k \le n,\; 0 \le i < M 10^k,\; t \in I_{k, i}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}\phantomsection\label{nd:25}
+Define the invertible linear map $R : \RR^2 \to \RR^2$ by $R(x_1, x_2) = (x_1 + x_2, x_1 - x_2)$, with inverse $R^{-1}(y_1, y_2) = (\frac{y_1 + y_2}{2}, \frac{y_1 - y_2}{2})$. \leavevmode\phantomsection\label{nd:24}%
+For every $x = (x_1, x_2) \in \RR^2$,
+\[
+ \norm{R x}_\infty = \max(|x_1 + x_2|, |x_1 - x_2|) = |x_1| + |x_2| = \norm{x}_1.
+\]
+For each integer $0 \le i \le M 10^n$, put $w_i = R X_n(i h_n) / s_n \in \RR^2$, and let $z_i = (z_{i,1}, z_{i,2}) \in \ZZ^2$ be obtained by rounding each component of $w_i$ to a nearest integer of the same parity as $i$ (breaking ties in favor of the smaller integer) (Figure~\ref{fig:parity}). \leavevmode\phantomsection\label{nd:23}%
+Define
+\[
+ Y(i h_n) = s_n R^{-1} z_i \qquad (0 \le i \le M 10^n),
+\]
+and extend $Y$ to $[0, M]$ by linear interpolation on each fine interval $[i h_n, (i+1) h_n]$.
+
+Because $z_{i, 1} \equiv z_{i, 2} \equiv i \pmod 2$, both $z_{i, 1} + z_{i, 2}$ and $z_{i, 1} - z_{i, 2}$ are even integers, so $R^{-1} z_i \in \ZZ^2$ and $Y(i h_n) \in (s_n \ZZ)^2$. Since consecutive integers of a fixed parity are spaced by $2$, we have $\norm{z_i - w_i}_\infty \le 1$, and therefore
+\begin{equation}\label{eq:round-err}
+ \norm{Y(i h_n) - X_n(i h_n)}_1
+ = \norm{R(Y(i h_n) - X_n(i h_n))}_\infty
+ = s_n \norm{z_i - w_i}_\infty
+ \le s_n.
+\end{equation}
+For each $0 \le i < M 10^n$, using~\eqref{eq:inc} at $k = n$ yields
+\[
+ \norm{w_{i+1} - w_i}_\infty
+ = \frac{\norm{X_n((i+1) h_n) - X_n(i h_n)}_1}{s_n}
+ \le \frac{2 \norm{X_n((i+1) h_n) - X_n(i h_n)}_\infty}{s_n}
+ \le 20 a = \frac{5}{8} < 1.
+\]
+Consequently, for each coordinate $c \in \{1, 2\}$,
+\[
+ |z_{i+1, c} - z_{i, c}|
+ \le |z_{i+1, c} - w_{i+1, c}| + |w_{i+1, c} - w_{i, c}| + |w_{i, c} - z_{i, c}|
+ \le 1 + \frac{5}{8} + 1 < 3.
+\]
+Since $z_{i+1, c} - z_{i, c} \equiv (i + 1) - i \equiv 1 \pmod 2$, each difference $z_{i+1, c} - z_{i, c}$ is an odd integer of magnitude strictly less than $3$, hence lies in $\{-1, 1\}$. Applying $R^{-1}$ to the four vectors $(\pm 1, \pm 1)$ produces $\{(\pm 1, 0), (0, \pm 1)\}$ (Figure~\ref{fig:steps}). Thus $Y((i+1) h_n) - Y(i h_n) \in \{\pm s_n e_1, \pm s_n e_2\}$ for every $i$, so $\{(Y(t), t) : t \in [0, M]\}$ is the interpolated image of a directed lattice path at scale $n$.
+
+Next, fix $0 \le k \le n$ and $0 \le i < M 10^k$. Since $h_k = 10^{n-k} h_n$, both endpoints $i h_k$ and $(i+1) h_k$ of $I_{k, i}$ are fine vertex times. For every fine vertex time $t = m h_n \in I_{k, i}$, combining~\eqref{eq:round-err}, \eqref{eq:tail}, and~\eqref{eq:inc} with $s_n \le s_k$ gives
+\begin{align*}
+ \norm{Y(t) - X_k(i h_k)}_\infty
+ &\le \norm{Y(t) - X_n(t)}_\infty + \norm{X_n(t) - X_k(t)}_\infty + \norm{X_k(t) - X_k(i h_k)}_\infty \\
+ &\le s_n + \frac{a s_k}{7} + 10 a s_k
+ \le \left(1 + \frac{71}{224}\right) s_k = \frac{295}{224} s_k < 2 s_k.
+\end{align*}
+Since the closed $\ell^\infty$ ball of radius $2 s_k$ centered at $X_k(i h_k)$ is convex and contains $Y(t)$ at every fine vertex in $I_{k, i}$, linear interpolation preserves the bound for all $t \in I_{k, i}$, establishing~\eqref{eq:tube}. Figure~\ref{fig:tube} shows the bound on the sample.
+
+Finally, at $t = 0$ all negative layers vanish in $X_n(0) = a \sum_{j=0}^n s_j F_j(0)$. Because $\norm{F_j(0)}_1 \le 2$ and $n \ge 1$ gives $s_n \le 1/8$, equation~\eqref{eq:round-err} yields
+\[
+ \norm{Y(0)}_1 + |0|
+ \le \norm{X_n(0)}_1 + s_n
+ \le 2 a \sum_{j = 0}^n 8^{-j} + s_n
+ \le \frac{16 a}{7} + \frac{1}{8}
+ = \frac{11}{56} < 1.
+\]
+At $t = M$, we have $\norm{Y(M)}_1 + |M| = \norm{Y(M)}_1 + M \ge M \ge 2 > 1$. \leavevmode\phantomsection\label{nd:22}%
+Since $t \mapsto \norm{Y(t)}_1 + |t|$ is continuous on $[0, M]$, the intermediate value theorem supplies times $t_1, t_M \in [0, M]$ with $(Y(t_1), t_1) \in S_1$ and $(Y(t_M), t_M) \in S_M$ (Figure~\ref{fig:crossing}).
+\end{proof}
+
+\leavevmode\phantomsection\label{nd:21}%
+For each $0 \le k \le n$ and $0 \le i < M 10^k$, let $\calB_{k, i}$ be the collection of all level-$k$ boxes $(x, i h_k) + [0, s_k]^2 \times [0, h_k]$ ($x \in (s_k \ZZ)^2$) whose closed spatial square $x + [0, s_k]^2$ intersects the closed $\ell^\infty$ ball $Q_{k, i} = X_k(i h_k) + [-2 s_k, 2 s_k]^2$. \leavevmode\phantomsection\label{nd:20}%
+Set
+\[
+ \calB = \bigcup_{k = 0}^n \bigcup_{i = 0}^{M 10^k - 1} \calB_{k, i}.
+\]
+In one dimension, for any $v \in \RR$, a closed grid interval $[m, m+1]$ ($m \in \ZZ$) intersects $[v - 2, v + 2]$ if and only if $v - 3 \le m \le v + 2$. Because an interval of length $5$ contains at most $6$ integers (six when $v \in \ZZ$ and five otherwise) (Figure~\ref{fig:count}), we have
+\begin{equation}\label{eq:36}
+ |\calB_{k, i}| \le 36 \qquad (0 \le k \le n,\; 0 \le i < M 10^k).
+\end{equation}
+Furthermore, for any $t \in [0, M]$ and any $0 \le k \le n$, there exists $0 \le i < M 10^k$ with $t \in I_{k, i}$ (taking $i = M 10^k - 1$ at $t = M$). By Lemma~\ref{lem:geom}, $Y(t) \in Q_{k, i}$. Because the closed grid squares $x + [0, s_k]^2$ ($x \in (s_k \ZZ)^2$) cover $\RR^2$, at least one of them contains $Y(t)$, hence intersects $Q_{k, i}$, so its product with $I_{k, i}$ lies in $\calB_{k, i}$ and contains $(Y(t), t)$. Therefore, whenever every box in $\calB$ is retained, the entire interpolated path $\{(Y(t), t) : t \in [0, M]\}$ lies in $A_n$.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[scale=0.9]
+\fill[black!25] (-1.0000,-1.0000) circle (0.04);
+\fill[black!25] (-1.0000,0.0000) circle (0.04);
+\fill[black!25] (-1.0000,1.0000) circle (0.04);
+\fill[black!25] (-1.0000,2.0000) circle (0.04);
+\fill[black!25] (-1.0000,3.0000) circle (0.04);
+\fill[black!25] (0.0000,-1.0000) circle (0.04);
+\fill[blue!70!black] (0.0000,0.0000) circle (0.09);
+\fill[black!25] (0.0000,1.0000) circle (0.04);
+\fill[blue!70!black] (0.0000,2.0000) circle (0.09);
+\fill[black!25] (0.0000,3.0000) circle (0.04);
+\fill[black!25] (1.0000,-1.0000) circle (0.04);
+\fill[black!25] (1.0000,0.0000) circle (0.04);
+\fill[black!25] (1.0000,1.0000) circle (0.04);
+\fill[black!25] (1.0000,2.0000) circle (0.04);
+\fill[black!25] (1.0000,3.0000) circle (0.04);
+\fill[black!25] (2.0000,-1.0000) circle (0.04);
+\fill[blue!70!black] (2.0000,0.0000) circle (0.09);
+\fill[black!25] (2.0000,1.0000) circle (0.04);
+\fill[blue!70!black] (2.0000,2.0000) circle (0.09);
+\fill[black!25] (2.0000,3.0000) circle (0.04);
+\fill[black!25] (3.0000,-1.0000) circle (0.04);
+\fill[black!25] (3.0000,0.0000) circle (0.04);
+\fill[black!25] (3.0000,1.0000) circle (0.04);
+\fill[black!25] (3.0000,2.0000) circle (0.04);
+\fill[black!25] (3.0000,3.0000) circle (0.04);
+\path[draw=red!75!black,densely dashed] (-0.3000,-0.4500) rectangle (1.7000,1.5500);
+\draw[red!75!black,->,thick] (0.7000,0.5500) -- (0.0000,0.0000);
+\fill[red!75!black] (0.7000,0.5500) circle (0.08);
+\node[font=\footnotesize] at (1.0000,0.7500) {$w_i$};
+\draw[black,thick] (0.0000,0.0000) circle (0.17);
+\node[font=\footnotesize] at (-0.3500,-0.3500) {$z_i$};
+\node[font=\footnotesize] at (1.0000,-1.6000) {$i$ even};
+\fill[blue!70!black] (5.2000,-1.0000) circle (0.09);
+\fill[black!25] (5.2000,0.0000) circle (0.04);
+\fill[blue!70!black] (5.2000,1.0000) circle (0.09);
+\fill[black!25] (5.2000,2.0000) circle (0.04);
+\fill[blue!70!black] (5.2000,3.0000) circle (0.09);
+\fill[black!25] (6.2000,-1.0000) circle (0.04);
+\fill[black!25] (6.2000,0.0000) circle (0.04);
+\fill[black!25] (6.2000,1.0000) circle (0.04);
+\fill[black!25] (6.2000,2.0000) circle (0.04);
+\fill[black!25] (6.2000,3.0000) circle (0.04);
+\fill[blue!70!black] (7.2000,-1.0000) circle (0.09);
+\fill[black!25] (7.2000,0.0000) circle (0.04);
+\fill[blue!70!black] (7.2000,1.0000) circle (0.09);
+\fill[black!25] (7.2000,2.0000) circle (0.04);
+\fill[blue!70!black] (7.2000,3.0000) circle (0.09);
+\fill[black!25] (8.2000,-1.0000) circle (0.04);
+\fill[black!25] (8.2000,0.0000) circle (0.04);
+\fill[black!25] (8.2000,1.0000) circle (0.04);
+\fill[black!25] (8.2000,2.0000) circle (0.04);
+\fill[black!25] (8.2000,3.0000) circle (0.04);
+\fill[blue!70!black] (9.2000,-1.0000) circle (0.09);
+\fill[black!25] (9.2000,0.0000) circle (0.04);
+\fill[blue!70!black] (9.2000,1.0000) circle (0.09);
+\fill[black!25] (9.2000,2.0000) circle (0.04);
+\fill[blue!70!black] (9.2000,3.0000) circle (0.09);
+\path[draw=red!75!black,densely dashed] (7.1000,-0.7000) rectangle (9.1000,1.3000);
+\draw[red!75!black,->,thick] (8.1000,0.3000) -- (7.2000,1.0000);
+\fill[red!75!black] (8.1000,0.3000) circle (0.08);
+\node[font=\footnotesize] at (8.4000,0.5000) {$w_i$};
+\draw[black,thick] (7.2000,1.0000) circle (0.17);
+\node[font=\footnotesize] at (6.8500,0.6500) {$z_i$};
+\node[font=\footnotesize] at (7.2000,-1.6000) {$i$ odd};
+\end{tikzpicture}
+\caption{Rounding $w_i$ to $z_i$. Both coordinates of $z_i$ have the parity of $i$ (large dots), so $z_i$ is within $\ell^\infty$ distance $1$ of $w_i$ (dashed square).}\label{fig:parity}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[scale=1.1]
+\fill[black!30] (-1.0000,-1.0000) circle (0.05);
+\fill[black!30] (-1.0000,0.0000) circle (0.05);
+\fill[black!30] (-1.0000,1.0000) circle (0.05);
+\fill[black!30] (0.0000,-1.0000) circle (0.05);
+\fill[black!30] (0.0000,0.0000) circle (0.05);
+\fill[black!30] (0.0000,1.0000) circle (0.05);
+\fill[black!30] (1.0000,-1.0000) circle (0.05);
+\fill[black!30] (1.0000,0.0000) circle (0.05);
+\fill[black!30] (1.0000,1.0000) circle (0.05);
+\draw[blue!70!black,->,very thick] (0.0000,0.0000) -- (1.0000,1.0000);
+\draw[red!75!black,->,very thick] (0.0000,0.0000) -- (1.0000,-1.0000);
+\draw[green!45!black,->,very thick] (0.0000,0.0000) -- (-1.0000,1.0000);
+\draw[orange!85!black,->,very thick] (0.0000,0.0000) -- (-1.0000,-1.0000);
+\fill[black] (0.0000,0.0000) circle (0.05);
+\node[font=\footnotesize] at (0.0000,-1.5500) {steps of $z$};
+\fill[black!30] (4.5000,-1.0000) circle (0.05);
+\fill[black!30] (4.5000,0.0000) circle (0.05);
+\fill[black!30] (4.5000,1.0000) circle (0.05);
+\fill[black!30] (5.5000,-1.0000) circle (0.05);
+\fill[black!30] (5.5000,0.0000) circle (0.05);
+\fill[black!30] (5.5000,1.0000) circle (0.05);
+\fill[black!30] (6.5000,-1.0000) circle (0.05);
+\fill[black!30] (6.5000,0.0000) circle (0.05);
+\fill[black!30] (6.5000,1.0000) circle (0.05);
+\draw[blue!70!black,->,very thick] (5.5000,0.0000) -- (6.5000,0.0000);
+\draw[red!75!black,->,very thick] (5.5000,0.0000) -- (5.5000,1.0000);
+\draw[green!45!black,->,very thick] (5.5000,0.0000) -- (5.5000,-1.0000);
+\draw[orange!85!black,->,very thick] (5.5000,0.0000) -- (4.5000,0.0000);
+\fill[black] (5.5000,0.0000) circle (0.05);
+\node[font=\footnotesize] at (5.5000,-1.5500) {steps of $Y/s_n$};
+\draw[->,thick] (1.7000,0.0000) -- (3.8000,0.0000);
+\node[font=\footnotesize] at (2.7500,0.3500) {$R^{-1}$};
+\end{tikzpicture}
+\caption{Consecutive points $z_i$ differ by one of $(\pm1,\pm1)$. The map $R^{-1}$ takes these four vectors to $\pm e_1$ and $\pm e_2$, the space steps of a directed lattice path.}\label{fig:steps}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[scale=0.95]
+\path[fill=blue!14,draw=blue!50] (0.0000,0.2022) rectangle (1.3750,4.2000);
+\draw[blue!70!black,densely dashed] (0.0000,2.2011) -- (1.3750,2.2011);
+\path[fill=blue!14,draw=blue!50] (1.3750,0.1639) rectangle (2.7500,4.1617);
+\draw[blue!70!black,densely dashed] (1.3750,2.1628) -- (2.7500,2.1628);
+\path[fill=blue!14,draw=blue!50] (2.7500,0.1415) rectangle (4.1250,4.1393);
+\draw[blue!70!black,densely dashed] (2.7500,2.1404) -- (4.1250,2.1404);
+\path[fill=blue!14,draw=blue!50] (4.1250,0.1099) rectangle (5.5000,4.1077);
+\draw[blue!70!black,densely dashed] (4.1250,2.1088) -- (5.5000,2.1088);
+\path[fill=blue!14,draw=blue!50] (5.5000,0.0558) rectangle (6.8750,4.0536);
+\draw[blue!70!black,densely dashed] (5.5000,2.0547) -- (6.8750,2.0547);
+\path[fill=blue!14,draw=blue!50] (6.8750,0.0412) rectangle (8.2500,4.0390);
+\draw[blue!70!black,densely dashed] (6.8750,2.0401) -- (8.2500,2.0401);
+\path[fill=blue!14,draw=blue!50] (8.2500,0.0161) rectangle (9.6250,4.0139);
+\draw[blue!70!black,densely dashed] (8.2500,2.0150) -- (9.6250,2.0150);
+\path[fill=blue!14,draw=blue!50] (9.6250,0.0000) rectangle (11.0000,3.9978);
+\draw[blue!70!black,densely dashed] (9.6250,1.9989) -- (11.0000,1.9989);
+\draw[red!75!black,thick] (0.0000,2.2292) -- (0.1375,2.1042) -- (0.2750,2.2292) -- (0.4125,2.1042) -- (0.5500,2.2292) -- (0.6875,2.2292) -- (0.8250,2.2292) -- (0.9625,2.2292) -- (1.1000,2.1042) -- (1.2375,2.2292) -- (1.3750,2.1042) -- (1.5125,2.2292) -- (1.6500,2.1042) -- (1.7875,2.2292) -- (1.9250,2.1042) -- (2.0625,2.2292) -- (2.2000,2.1042) -- (2.3375,2.2292) -- (2.4750,2.1042) -- (2.6125,2.2292) -- (2.7500,2.1042) -- (2.8875,2.2292) -- (3.0250,2.1042) -- (3.1625,2.2292) -- (3.3000,2.1042) -- (3.4375,2.2292) -- (3.5750,2.1042) -- (3.7125,2.1042) -- (3.8500,2.1042) -- (3.9875,2.1042) -- (4.1250,2.1042) -- (4.2625,2.1042) -- (4.4000,2.1042) -- (4.5375,2.1042) -- (4.6750,2.1042) -- (4.8125,2.1042) -- (4.9500,2.1042) -- (5.0875,2.1042) -- (5.2250,1.9793) -- (5.3625,2.1042) -- (5.5000,1.9793) -- (5.6375,2.1042) -- (5.7750,1.9793) -- (5.9125,2.1042) -- (6.0500,1.9793) -- (6.1875,2.1042) -- (6.3250,1.9793) -- (6.4625,2.1042) -- (6.6000,1.9793) -- (6.7375,2.1042) -- (6.8750,1.9793) -- (7.0125,2.1042) -- (7.1500,1.9793) -- (7.2875,2.1042) -- (7.4250,1.9793) -- (7.5625,2.1042) -- (7.7000,1.9793) -- (7.8375,2.1042) -- (7.9750,1.9793) -- (8.1125,2.1042) -- (8.2500,1.9793) -- (8.3875,1.9793) -- (8.5250,1.9793) -- (8.6625,1.9793) -- (8.8000,1.9793) -- (8.9375,1.9793) -- (9.0750,1.9793) -- (9.2125,1.9793) -- (9.3500,1.9793) -- (9.4875,1.9793) -- (9.6250,2.1042) -- (9.7625,1.9793) -- (9.9000,2.1042) -- (10.0375,1.9793) -- (10.1750,2.1042) -- (10.3125,1.9793) -- (10.4500,2.1042) -- (10.5875,1.9793) -- (10.7250,1.9793) -- (10.8625,1.9793) -- (11.0000,1.9793);
+\draw[->] (0.0000,-0.1500) -- (11.0000,-0.1500);
+\node[font=\footnotesize] at (0.0000,-0.4500) {$0$};
+\node[font=\footnotesize] at (11.0000,-0.4500) {$8\,h_2$};
+\node[rotate=90,font=\footnotesize] at (-0.5500,2.1000) {first coordinate};
+\end{tikzpicture}
+\caption{The bound~\eqref{eq:tube} in the first coordinate at level $k=2$ on the first eight intervals of the sample: the path $Y$ (red) stays in the boxes of half-height $2s_2$ around $X_2(ih_2)$ (dashed).}\label{fig:tube}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[scale=0.95]
+\draw[red!75!black,thick] (0.0000,0.0320) -- (0.0312,0.0445) -- (0.0625,0.0550) -- (0.0938,0.0675) -- (0.1250,0.0801) -- (0.1562,0.0906) -- (0.1875,0.1031) -- (0.2188,0.1136) -- (0.2500,0.1240) -- (0.2812,0.1366) -- (0.3125,0.1491) -- (0.3438,0.1596) -- (0.3750,0.1722) -- (0.4062,0.1847) -- (0.4375,0.1973) -- (0.4688,0.2099) -- (0.5000,0.2224) -- (0.5312,0.2371) -- (0.5625,0.2518) -- (0.5938,0.2665) -- (0.6250,0.2812) -- (0.6562,0.2959) -- (0.6875,0.3106) -- (0.7188,0.3232) -- (0.7500,0.3400) -- (0.7812,0.3547) -- (0.8125,0.3716) -- (0.8438,0.3884) -- (0.8750,0.4052) -- (0.9062,0.4199) -- (0.9375,0.4346) -- (0.9688,0.4493) -- (1.0000,0.4640) -- (1.0312,0.4787) -- (1.0625,0.4935) -- (1.0938,0.5103) -- (1.1250,0.5250) -- (1.1562,0.5418) -- (1.1875,0.5565) -- (1.2188,0.5733) -- (1.2500,0.5881) -- (1.2812,0.6006) -- (1.3125,0.6132) -- (1.3438,0.6279) -- (1.3750,0.6405) -- (1.4062,0.6552) -- (1.4375,0.6677) -- (1.4688,0.6824) -- (1.5000,0.6971) -- (1.5312,0.7097) -- (1.5625,0.7223) -- (1.5938,0.7370) -- (1.6250,0.7496) -- (1.6562,0.7621) -- (1.6875,0.7768) -- (1.7188,0.7894) -- (1.7500,0.8020) -- (1.7812,0.8145) -- (1.8125,0.8292) -- (1.8438,0.8439) -- (1.8750,0.8565) -- (1.9062,0.8712) -- (1.9375,0.8838) -- (1.9688,0.8985) -- (2.0000,0.9111) -- (2.0312,0.9258) -- (2.0625,0.9405) -- (2.0938,0.9552) -- (2.1250,0.9699) -- (2.1562,0.9824) -- (2.1875,0.9950) -- (2.2188,1.0076) -- (2.2500,1.0223) -- (2.2812,1.0370) -- (2.3125,1.0517) -- (2.3438,1.0664) -- (2.3750,1.0811) -- (2.4062,1.0936) -- (2.4375,1.1062) -- (2.4688,1.1209) -- (2.5000,1.1335) -- (2.5312,1.1482) -- (2.5625,1.1629) -- (2.5938,1.1776) -- (2.6250,1.1923) -- (2.6562,1.2070) -- (2.6875,1.2196) -- (2.7188,1.2343) -- (2.7500,1.2468) -- (2.7812,1.2615) -- (2.8125,1.2784) -- (2.8438,1.2909) -- (2.8750,1.3056) -- (2.9062,1.3203) -- (2.9375,1.3350) -- (2.9688,1.3497) -- (3.0000,1.3644) -- (3.0312,1.3791) -- (3.0625,1.3917) -- (3.0938,1.4064) -- (3.1250,1.4211) -- (3.1562,1.4358) -- (3.1875,1.4505) -- (3.2188,1.4652) -- (3.2500,1.4799) -- (3.2812,1.4946) -- (3.3125,1.5093) -- (3.3438,1.5219) -- (3.3750,1.5366) -- (3.4062,1.5513) -- (3.4375,1.5660) -- (3.4688,1.5786) -- (3.5000,1.5933) -- (3.5312,1.6080) -- (3.5625,1.6227) -- (3.5938,1.6374) -- (3.6250,1.6521) -- (3.6562,1.6668) -- (3.6875,1.6794) -- (3.7188,1.6941) -- (3.7500,1.7088) -- (3.7812,1.7235) -- (3.8125,1.7382) -- (3.8438,1.7550) -- (3.8750,1.7697) -- (3.9062,1.7823) -- (3.9375,1.7970) -- (3.9688,1.8095) -- (4.0000,1.8242) -- (4.0312,1.8389) -- (4.0625,1.8536) -- (4.0938,1.8683) -- (4.1250,1.8830) -- (4.1562,1.8977) -- (4.1875,1.9103) -- (4.2188,1.9250) -- (4.2500,1.9376) -- (4.2812,1.9544) -- (4.3125,1.9670) -- (4.3438,1.9838) -- (4.3750,1.9964) -- (4.4062,2.0111) -- (4.4375,2.0258) -- (4.4688,2.0405) -- (4.5000,2.0531) -- (4.5312,2.0699) -- (4.5625,2.0846) -- (4.5938,2.0993) -- (4.6250,2.1140) -- (4.6562,2.1266) -- (4.6875,2.1413) -- (4.7188,2.1560) -- (4.7500,2.1685) -- (4.7812,2.1832) -- (4.8125,2.1958) -- (4.8438,2.2105) -- (4.8750,2.2252) -- (4.9062,2.2399) -- (4.9375,2.2546) -- (4.9688,2.2714) -- (5.0000,2.2862) -- (5.0312,2.2987) -- (5.0625,2.3134) -- (5.0938,2.3260) -- (5.1250,2.3407) -- (5.1562,2.3554) -- (5.1875,2.3701) -- (5.2188,2.3848) -- (5.2500,2.3995) -- (5.2812,2.4142) -- (5.3125,2.4268) -- (5.3438,2.4415) -- (5.3750,2.4540) -- (5.4062,2.4687) -- (5.4375,2.4834) -- (5.4688,2.4981) -- (5.5000,2.5107) -- (5.5312,2.5254) -- (5.5625,2.5380) -- (5.5938,2.5506) -- (5.6250,2.5631) -- (5.6562,2.5778) -- (5.6875,2.5925) -- (5.7188,2.6072) -- (5.7500,2.6198) -- (5.7812,2.6345) -- (5.8125,2.6492) -- (5.8438,2.6639) -- (5.8750,2.6765) -- (5.9062,2.6912) -- (5.9375,2.7059) -- (5.9688,2.7185) -- (6.0000,2.7332) -- (6.0312,2.7479) -- (6.0625,2.7626) -- (6.0938,2.7751) -- (6.1250,2.7898) -- (6.1562,2.8045) -- (6.1875,2.8171) -- (6.2188,2.8318) -- (6.2500,2.8444) -- (6.2812,2.8591) -- (6.3125,2.8738) -- (6.3438,2.8885) -- (6.3750,2.9032) -- (6.4062,2.9179) -- (6.4375,2.9347) -- (6.4688,2.9494) -- (6.5000,2.9641) -- (6.5312,2.9788) -- (6.5625,2.9935) -- (6.5938,3.0082) -- (6.6250,3.0208) -- (6.6562,3.0355) -- (6.6875,3.0523) -- (6.7188,3.0670) -- (6.7500,3.0817) -- (6.7812,3.0964) -- (6.8125,3.1111) -- (6.8438,3.1258) -- (6.8750,3.1384) -- (6.9062,3.1552) -- (6.9375,3.1699) -- (6.9688,3.1846) -- (7.0000,3.1993) -- (7.0312,3.2162) -- (7.0625,3.2309) -- (7.0938,3.2477) -- (7.1250,3.2624) -- (7.1562,3.2771) -- (7.1875,3.2897) -- (7.2188,3.3044) -- (7.2500,3.3191) -- (7.2812,3.3338) -- (7.3125,3.3485) -- (7.3438,3.3653) -- (7.3750,3.3800) -- (7.4062,3.3947) -- (7.4375,3.4094) -- (7.4688,3.4241) -- (7.5000,3.4367) -- (7.5312,3.4514) -- (7.5625,3.4661) -- (7.5938,3.4808) -- (7.6250,3.4955) -- (7.6562,3.5102) -- (7.6875,3.5249) -- (7.7188,3.5396) -- (7.7500,3.5543) -- (7.7812,3.5690) -- (7.8125,3.5837) -- (7.8438,3.5984) -- (7.8750,3.6131) -- (7.9062,3.6278) -- (7.9375,3.6425) -- (7.9688,3.6551) -- (8.0000,3.6698) -- (8.0312,3.6845) -- (8.0625,3.7013) -- (8.0938,3.7160) -- (8.1250,3.7307) -- (8.1562,3.7454) -- (8.1875,3.7601) -- (8.2188,3.7748) -- (8.2500,3.7895) -- (8.2812,3.8042) -- (8.3125,3.8189) -- (8.3438,3.8336) -- (8.3750,3.8483) -- (8.4062,3.8630) -- (8.4375,3.8777) -- (8.4688,3.8924) -- (8.5000,3.9071) -- (8.5312,3.9218) -- (8.5625,3.9365) -- (8.5938,3.9512) -- (8.6250,3.9659) -- (8.6562,3.9806) -- (8.6875,3.9953) -- (8.7188,4.0079) -- (8.7500,4.0226) -- (8.7812,4.0373) -- (8.8125,4.0520) -- (8.8438,4.0667) -- (8.8750,4.0835) -- (8.9062,4.0982) -- (8.9375,4.1108) -- (8.9688,4.1255) -- (9.0000,4.1402) -- (9.0312,4.1549) -- (9.0625,4.1696) -- (9.0938,4.1843) -- (9.1250,4.1969) -- (9.1562,4.2116) -- (9.1875,4.2242) -- (9.2188,4.2389) -- (9.2500,4.2514) -- (9.2812,4.2683) -- (9.3125,4.2830) -- (9.3438,4.2977) -- (9.3750,4.3145) -- (9.4062,4.3271) -- (9.4375,4.3418) -- (9.4688,4.3565) -- (9.5000,4.3690) -- (9.5312,4.3837) -- (9.5625,4.3984) -- (9.5938,4.4131) -- (9.6250,4.4257) -- (9.6562,4.4425) -- (9.6875,4.4594) -- (9.7188,4.4741) -- (9.7500,4.4909) -- (9.7812,4.5014) -- (9.8125,4.5161) -- (9.8438,4.5265) -- (9.8750,4.5412) -- (9.9062,4.5559) -- (9.9375,4.5706) -- (9.9688,4.5853) -- (10.0000,4.6000);
+\draw[blue!70!black,densely dashed] (0.0000,0.5454) -- (10.0000,0.5454);
+\node[font=\footnotesize] at (10.4000,0.5454) {$S_1$};
+\fill[black] (1.1875,0.5454) circle (0.07);
+\draw[blue!70!black,densely dashed] (0.0000,4.3635) -- (10.0000,4.3635);
+\node[font=\footnotesize] at (10.4000,4.3635) {$S_M$};
+\fill[black] (9.5000,4.3635) circle (0.07);
+\draw[->] (0.0000,0.0000) -- (10.2000,0.0000);
+\draw[->] (0.0000,0.0000) -- (0.0000,4.8000);
+\node[font=\footnotesize] at (10.0000,-0.3000) {$t=8$};
+\node[rotate=90,font=\footnotesize] at (-0.5500,2.3000) {$\|Y(t)\|_1+t$};
+\end{tikzpicture}
+\caption{The quantity $\norm{Y(t)}_1+t$ along the path of the sample. It starts below $1$ and ends at least at $M$, so the path meets both $S_1$ and $S_M$.}\label{fig:crossing}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[scale=0.5]
+\path[fill=blue!20] (0.0000,0.0000) rectangle (1.0000,1.0000);
+\path[fill=blue!20] (0.0000,1.0000) rectangle (1.0000,2.0000);
+\path[fill=blue!20] (0.0000,2.0000) rectangle (1.0000,3.0000);
+\path[fill=blue!20] (0.0000,3.0000) rectangle (1.0000,4.0000);
+\path[fill=blue!20] (0.0000,4.0000) rectangle (1.0000,5.0000);
+\path[fill=blue!20] (0.0000,5.0000) rectangle (1.0000,6.0000);
+\path[fill=blue!20] (1.0000,0.0000) rectangle (2.0000,1.0000);
+\path[fill=blue!20] (1.0000,1.0000) rectangle (2.0000,2.0000);
+\path[fill=blue!20] (1.0000,2.0000) rectangle (2.0000,3.0000);
+\path[fill=blue!20] (1.0000,3.0000) rectangle (2.0000,4.0000);
+\path[fill=blue!20] (1.0000,4.0000) rectangle (2.0000,5.0000);
+\path[fill=blue!20] (1.0000,5.0000) rectangle (2.0000,6.0000);
+\path[fill=blue!20] (2.0000,0.0000) rectangle (3.0000,1.0000);
+\path[fill=blue!20] (2.0000,1.0000) rectangle (3.0000,2.0000);
+\path[fill=blue!20] (2.0000,2.0000) rectangle (3.0000,3.0000);
+\path[fill=blue!20] (2.0000,3.0000) rectangle (3.0000,4.0000);
+\path[fill=blue!20] (2.0000,4.0000) rectangle (3.0000,5.0000);
+\path[fill=blue!20] (2.0000,5.0000) rectangle (3.0000,6.0000);
+\path[fill=blue!20] (3.0000,0.0000) rectangle (4.0000,1.0000);
+\path[fill=blue!20] (3.0000,1.0000) rectangle (4.0000,2.0000);
+\path[fill=blue!20] (3.0000,2.0000) rectangle (4.0000,3.0000);
+\path[fill=blue!20] (3.0000,3.0000) rectangle (4.0000,4.0000);
+\path[fill=blue!20] (3.0000,4.0000) rectangle (4.0000,5.0000);
+\path[fill=blue!20] (3.0000,5.0000) rectangle (4.0000,6.0000);
+\path[fill=blue!20] (4.0000,0.0000) rectangle (5.0000,1.0000);
+\path[fill=blue!20] (4.0000,1.0000) rectangle (5.0000,2.0000);
+\path[fill=blue!20] (4.0000,2.0000) rectangle (5.0000,3.0000);
+\path[fill=blue!20] (4.0000,3.0000) rectangle (5.0000,4.0000);
+\path[fill=blue!20] (4.0000,4.0000) rectangle (5.0000,5.0000);
+\path[fill=blue!20] (4.0000,5.0000) rectangle (5.0000,6.0000);
+\path[fill=blue!20] (5.0000,0.0000) rectangle (6.0000,1.0000);
+\path[fill=blue!20] (5.0000,1.0000) rectangle (6.0000,2.0000);
+\path[fill=blue!20] (5.0000,2.0000) rectangle (6.0000,3.0000);
+\path[fill=blue!20] (5.0000,3.0000) rectangle (6.0000,4.0000);
+\path[fill=blue!20] (5.0000,4.0000) rectangle (6.0000,5.0000);
+\path[fill=blue!20] (5.0000,5.0000) rectangle (6.0000,6.0000);
+\draw[black!35] (0.0000,-0.2000) -- (0.0000,7.2000);
+\draw[black!35] (-0.2000,0.0000) -- (7.2000,0.0000);
+\draw[black!35] (1.0000,-0.2000) -- (1.0000,7.2000);
+\draw[black!35] (-0.2000,1.0000) -- (7.2000,1.0000);
+\draw[black!35] (2.0000,-0.2000) -- (2.0000,7.2000);
+\draw[black!35] (-0.2000,2.0000) -- (7.2000,2.0000);
+\draw[black!35] (3.0000,-0.2000) -- (3.0000,7.2000);
+\draw[black!35] (-0.2000,3.0000) -- (7.2000,3.0000);
+\draw[black!35] (4.0000,-0.2000) -- (4.0000,7.2000);
+\draw[black!35] (-0.2000,4.0000) -- (7.2000,4.0000);
+\draw[black!35] (5.0000,-0.2000) -- (5.0000,7.2000);
+\draw[black!35] (-0.2000,5.0000) -- (7.2000,5.0000);
+\draw[black!35] (6.0000,-0.2000) -- (6.0000,7.2000);
+\draw[black!35] (-0.2000,6.0000) -- (7.2000,6.0000);
+\draw[black!35] (7.0000,-0.2000) -- (7.0000,7.2000);
+\draw[black!35] (-0.2000,7.0000) -- (7.2000,7.0000);
+\path[draw=red!75!black,very thick] (1.0000,1.0000) rectangle (5.0000,5.0000);
+\fill[red!75!black] (3.0000,3.0000) circle (0.1);
+\node[font=\footnotesize] at (3.5000,-0.7000) {centre at a grid point: $6\times6$ squares (36)};
+\path[fill=blue!20] (12.5000,1.0000) rectangle (13.5000,2.0000);
+\path[fill=blue!20] (12.5000,2.0000) rectangle (13.5000,3.0000);
+\path[fill=blue!20] (12.5000,3.0000) rectangle (13.5000,4.0000);
+\path[fill=blue!20] (12.5000,4.0000) rectangle (13.5000,5.0000);
+\path[fill=blue!20] (12.5000,5.0000) rectangle (13.5000,6.0000);
+\path[fill=blue!20] (13.5000,1.0000) rectangle (14.5000,2.0000);
+\path[fill=blue!20] (13.5000,2.0000) rectangle (14.5000,3.0000);
+\path[fill=blue!20] (13.5000,3.0000) rectangle (14.5000,4.0000);
+\path[fill=blue!20] (13.5000,4.0000) rectangle (14.5000,5.0000);
+\path[fill=blue!20] (13.5000,5.0000) rectangle (14.5000,6.0000);
+\path[fill=blue!20] (14.5000,1.0000) rectangle (15.5000,2.0000);
+\path[fill=blue!20] (14.5000,2.0000) rectangle (15.5000,3.0000);
+\path[fill=blue!20] (14.5000,3.0000) rectangle (15.5000,4.0000);
+\path[fill=blue!20] (14.5000,4.0000) rectangle (15.5000,5.0000);
+\path[fill=blue!20] (14.5000,5.0000) rectangle (15.5000,6.0000);
+\path[fill=blue!20] (15.5000,1.0000) rectangle (16.5000,2.0000);
+\path[fill=blue!20] (15.5000,2.0000) rectangle (16.5000,3.0000);
+\path[fill=blue!20] (15.5000,3.0000) rectangle (16.5000,4.0000);
+\path[fill=blue!20] (15.5000,4.0000) rectangle (16.5000,5.0000);
+\path[fill=blue!20] (15.5000,5.0000) rectangle (16.5000,6.0000);
+\path[fill=blue!20] (16.5000,1.0000) rectangle (17.5000,2.0000);
+\path[fill=blue!20] (16.5000,2.0000) rectangle (17.5000,3.0000);
+\path[fill=blue!20] (16.5000,3.0000) rectangle (17.5000,4.0000);
+\path[fill=blue!20] (16.5000,4.0000) rectangle (17.5000,5.0000);
+\path[fill=blue!20] (16.5000,5.0000) rectangle (17.5000,6.0000);
+\draw[black!35] (11.5000,-0.2000) -- (11.5000,7.2000);
+\draw[black!35] (11.3000,0.0000) -- (18.7000,0.0000);
+\draw[black!35] (12.5000,-0.2000) -- (12.5000,7.2000);
+\draw[black!35] (11.3000,1.0000) -- (18.7000,1.0000);
+\draw[black!35] (13.5000,-0.2000) -- (13.5000,7.2000);
+\draw[black!35] (11.3000,2.0000) -- (18.7000,2.0000);
+\draw[black!35] (14.5000,-0.2000) -- (14.5000,7.2000);
+\draw[black!35] (11.3000,3.0000) -- (18.7000,3.0000);
+\draw[black!35] (15.5000,-0.2000) -- (15.5000,7.2000);
+\draw[black!35] (11.3000,4.0000) -- (18.7000,4.0000);
+\draw[black!35] (16.5000,-0.2000) -- (16.5000,7.2000);
+\draw[black!35] (11.3000,5.0000) -- (18.7000,5.0000);
+\draw[black!35] (17.5000,-0.2000) -- (17.5000,7.2000);
+\draw[black!35] (11.3000,6.0000) -- (18.7000,6.0000);
+\draw[black!35] (18.5000,-0.2000) -- (18.5000,7.2000);
+\draw[black!35] (11.3000,7.0000) -- (18.7000,7.0000);
+\path[draw=red!75!black,very thick] (12.9500,1.5500) rectangle (16.9500,5.5500);
+\fill[red!75!black] (14.9500,3.5500) circle (0.1);
+\node[font=\footnotesize] at (15.0000,-0.7000) {otherwise: $5\times5$ squares (25)};
+\end{tikzpicture}
+\caption{The grid squares of side $s_k$ that meet the ball of radius $2s_k$. In each coordinate there are six of them when the centre is on the grid and five otherwise, hence at most $36$ in all.}\label{fig:count}
+\end{figure}
+
+\section{Marked intervals and overlap inheritance}\label{sec:marks}
+
+\leavevmode\phantomsection\label{nd:19}%
+Let $(U'_{j, i})$ be an independent copy of the guide knot vectors $(U_{j, i})$, and denote the associated functions and required box sets by $F'_j$, $X'_k$, $Q'_{k, i}$, $\calB'_{k, i}$, and $\calB'$. \leavevmode\phantomsection\label{nd:18}%
+For $0 \le k \le n$ and $0 \le i < M 10^k$, call the interval $I_{k, i}$ \emph{marked} if
+\[
+ \norm{X_k(i h_k) - X'_k(i h_k)}_\infty \le 5 s_k,
+\]
+and let $N_k$ be the number of marked intervals at level $k$.
+
+\begin{lemma}\label{lem:overlap}
+The required box sets $\calB$ and $\calB'$ satisfy
+\begin{equation}\label{eq:share}
+ |\calB \cap \calB'| \le 36 \sum_{k = 0}^n N_k.
+\end{equation}
+Moreover, if $0 \le k < l \le n$ and a level-$l$ interval $I_{l, j}$ is marked, then the unique level-$k$ interval $I_{k, i}$ containing $I_{l, j}$ is also marked.
+\end{lemma}
+
+\begin{proof}\phantomsection\label{nd:17}
+Boxes at distinct scales or distinct time intervals are distinct subsets of $\RR^2 \times \RR$. If a level-$k$ box $(x, i h_k) + [0, s_k]^2 \times [0, h_k]$ belongs to $\calB \cap \calB'$, then $x + [0, s_k]^2$ contains a point $y \in Q_{k, i}$ and a point $y' \in Q'_{k, i}$. Since $\norm{y - y'}_\infty \le s_k$, the triangle inequality gives
+\[
+ \norm{X_k(i h_k) - X'_k(i h_k)}_\infty
+ \le \norm{X_k(i h_k) - y}_\infty + \norm{y - y'}_\infty + \norm{y' - X'_k(i h_k)}_\infty
+ \le 2 s_k + s_k + 2 s_k = 5 s_k,
+\]
+so $I_{k, i}$ is marked. (Figure~\ref{fig:overlap} shows the two balls.) Applying~\eqref{eq:36} to each marked interval and summing over $0 \le k \le n$ yields~\eqref{eq:share}.
+
+For inheritance, note that $I_{l, j} = [j h_l, (j+1) h_l]$ has positive length and lies in $I_{k, i} = [i h_k, (i+1) h_k]$ if and only if $i = \lfloor j / 10^{l-k} \rfloor$, so $I_{k, i}$ is uniquely determined. Setting $t = j h_l \in I_{k, i}$, we have $|t - i h_k| \le h_k$. If $I_{l, j}$ is marked, then~\eqref{eq:inc}, \eqref{eq:tail}, and $s_l \le s_k / 8$ imply
+\begin{align*}
+ \norm{X_k(i h_k) - X'_k(i h_k)}_\infty
+ &\le \norm{X_l(t) - X'_l(t)}_\infty
+   + \norm{X_l(t) - X_k(t)}_\infty + \norm{X'_l(t) - X'_k(t)}_\infty \\
+ &\quad + \norm{X_k(t) - X_k(i h_k)}_\infty + \norm{X'_k(t) - X'_k(i h_k)}_\infty \\
+ &\le 5 s_l + 2\left(10 + \frac{1}{7}\right) a s_k
+ \le \left(\frac{5}{8} + \frac{71}{112}\right) s_k
+ = \frac{141}{112} s_k < 5 s_k.
+\end{align*}
+Thus $I_{k, i}$ is marked. Figure~\ref{fig:marks} shows the marked intervals of one pair of guides.
+\end{proof}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[scale=0.6]
+\path[draw=black!35,fill=blue!18] (0.0000,0.0000) rectangle (1.0000,1.0000);
+\path[draw=black!35,fill=blue!18] (0.0000,1.0000) rectangle (1.0000,2.0000);
+\path[draw=black!35,fill=blue!18] (0.0000,2.0000) rectangle (1.0000,3.0000);
+\path[draw=black!35,fill=blue!18] (0.0000,3.0000) rectangle (1.0000,4.0000);
+\path[draw=black!35,fill=blue!18] (0.0000,4.0000) rectangle (1.0000,5.0000);
+\path[draw=black!35,fill=blue!18] (1.0000,0.0000) rectangle (2.0000,1.0000);
+\path[draw=black!35,fill=blue!18] (1.0000,1.0000) rectangle (2.0000,2.0000);
+\path[draw=black!35,fill=blue!18] (1.0000,2.0000) rectangle (2.0000,3.0000);
+\path[draw=black!35,fill=blue!18] (1.0000,3.0000) rectangle (2.0000,4.0000);
+\path[draw=black!35,fill=blue!18] (1.0000,4.0000) rectangle (2.0000,5.0000);
+\path[draw=black!35,fill=blue!18] (2.0000,0.0000) rectangle (3.0000,1.0000);
+\path[draw=black!35,fill=blue!18] (2.0000,1.0000) rectangle (3.0000,2.0000);
+\path[draw=black!35,fill=blue!18] (2.0000,2.0000) rectangle (3.0000,3.0000);
+\path[draw=black!35,fill=blue!18] (2.0000,3.0000) rectangle (3.0000,4.0000);
+\path[draw=black!35,fill=blue!18] (2.0000,4.0000) rectangle (3.0000,5.0000);
+\path[draw=black!35,fill=blue!18] (3.0000,0.0000) rectangle (4.0000,1.0000);
+\path[draw=black!35,fill=blue!18] (3.0000,1.0000) rectangle (4.0000,2.0000);
+\path[draw=black!35,fill=blue!18] (3.0000,2.0000) rectangle (4.0000,3.0000);
+\path[draw=black!35,fill=blue!18] (3.0000,3.0000) rectangle (4.0000,4.0000);
+\path[draw=black!35,fill=blue!18] (3.0000,4.0000) rectangle (4.0000,5.0000);
+\path[draw=black!35,fill=blue!18] (4.0000,0.0000) rectangle (5.0000,1.0000);
+\path[draw=black!35,fill=violet!55] (4.0000,1.0000) rectangle (5.0000,2.0000);
+\path[draw=black!35,fill=violet!55] (4.0000,2.0000) rectangle (5.0000,3.0000);
+\path[draw=black!35,fill=violet!55] (4.0000,3.0000) rectangle (5.0000,4.0000);
+\path[draw=black!35,fill=violet!55] (4.0000,4.0000) rectangle (5.0000,5.0000);
+\path[draw=black!35,fill=orange!25] (4.0000,5.0000) rectangle (5.0000,6.0000);
+\path[draw=black!35,fill=orange!25] (5.0000,1.0000) rectangle (6.0000,2.0000);
+\path[draw=black!35,fill=orange!25] (5.0000,2.0000) rectangle (6.0000,3.0000);
+\path[draw=black!35,fill=orange!25] (5.0000,3.0000) rectangle (6.0000,4.0000);
+\path[draw=black!35,fill=orange!25] (5.0000,4.0000) rectangle (6.0000,5.0000);
+\path[draw=black!35,fill=orange!25] (5.0000,5.0000) rectangle (6.0000,6.0000);
+\path[draw=black!35,fill=orange!25] (6.0000,1.0000) rectangle (7.0000,2.0000);
+\path[draw=black!35,fill=orange!25] (6.0000,2.0000) rectangle (7.0000,3.0000);
+\path[draw=black!35,fill=orange!25] (6.0000,3.0000) rectangle (7.0000,4.0000);
+\path[draw=black!35,fill=orange!25] (6.0000,4.0000) rectangle (7.0000,5.0000);
+\path[draw=black!35,fill=orange!25] (6.0000,5.0000) rectangle (7.0000,6.0000);
+\path[draw=black!35,fill=orange!25] (7.0000,1.0000) rectangle (8.0000,2.0000);
+\path[draw=black!35,fill=orange!25] (7.0000,2.0000) rectangle (8.0000,3.0000);
+\path[draw=black!35,fill=orange!25] (7.0000,3.0000) rectangle (8.0000,4.0000);
+\path[draw=black!35,fill=orange!25] (7.0000,4.0000) rectangle (8.0000,5.0000);
+\path[draw=black!35,fill=orange!25] (7.0000,5.0000) rectangle (8.0000,6.0000);
+\path[draw=black!35,fill=orange!25] (8.0000,1.0000) rectangle (9.0000,2.0000);
+\path[draw=black!35,fill=orange!25] (8.0000,2.0000) rectangle (9.0000,3.0000);
+\path[draw=black!35,fill=orange!25] (8.0000,3.0000) rectangle (9.0000,4.0000);
+\path[draw=black!35,fill=orange!25] (8.0000,4.0000) rectangle (9.0000,5.0000);
+\path[draw=black!35,fill=orange!25] (8.0000,5.0000) rectangle (9.0000,6.0000);
+\path[draw=blue!70!black,very thick] (0.3000,0.4000) rectangle (4.3000,4.4000);
+\fill[blue!70!black] (2.3000,2.4000) circle (0.12);
+\node[font=\footnotesize] at (2.3000,1.8500) {$X_k$};
+\path[draw=orange!85!black,very thick] (4.6000,1.7000) rectangle (8.6000,5.7000);
+\fill[orange!85!black] (6.6000,3.7000) circle (0.12);
+\node[font=\footnotesize] at (6.6000,3.1500) {$X'_k$};
+\draw[black,densely dashed] (2.3000,2.4000) -- (6.6000,3.7000);
+\node[font=\footnotesize] at (7.4000,0.4500) {$\|X_k-X'_k\|_\infty\le 5s_k$};
+\end{tikzpicture}
+\caption{Required squares of the two guides. A square counted by both (violet) meets both balls of radius $2s_k$, and then the two centres are within $5s_k$.}\label{fig:overlap}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[scale=0.95]
+\path[draw=black!45] (0.0000,-0.0000) rectangle (11.0000,0.4200);
+\path[fill=red!65] (0.0000,-0.0000) rectangle (11.0000,0.4200);
+\node[font=\footnotesize] at (-0.5500,0.2100) {$k=0$};
+\node[font=\footnotesize] at (12.0000,0.2100) {$8$ of $8$};
+\path[draw=black!45] (0.0000,-0.7500) rectangle (11.0000,-0.3300);
+\path[fill=red!65] (0.0000,-0.7500) rectangle (11.0000,-0.3300);
+\node[font=\footnotesize] at (-0.5500,-0.5400) {$k=1$};
+\node[font=\footnotesize] at (12.0000,-0.5400) {$80$ of $80$};
+\path[draw=black!45] (0.0000,-1.5000) rectangle (11.0000,-1.0800);
+\path[fill=red!65] (0.0000,-1.5000) rectangle (4.8812,-1.0800);
+\node[font=\footnotesize] at (-0.5500,-1.2900) {$k=2$};
+\node[font=\footnotesize] at (12.0000,-1.2900) {$355$ of $800$};
+\path[draw=black!45] (0.0000,-2.2500) rectangle (11.0000,-1.8300);
+\path[fill=red!65] (1.0959,-2.2500) rectangle (1.2031,-1.8300);
+\node[font=\footnotesize] at (-0.5500,-2.0400) {$k=3$};
+\node[font=\footnotesize] at (12.0000,-2.0400) {$78$ of $8000$};
+\node[font=\footnotesize] at (0.0000,-2.6500) {$0$};
+\node[font=\footnotesize] at (11.0000,-2.6500) {$t=8$};
+\end{tikzpicture}
+\caption{Marked intervals (red) for a pair of guides with $n=3$ and $M=8$, chosen so that some intervals are marked at the finest level: $8$ of $8$, $80$ of $80$, $355$ of $800$ and $78$ of $8000$. A marked interval lies inside a marked interval of every coarser level.}\label{fig:marks}
+\end{figure}
+
+\section{Exponential moments for unit-scale and multiscale marks}\label{sec:moments}
+
+\leavevmode\phantomsection\label{nd:16}%
+Recall $r = 12$ and $D = 10^{12}$, and set $\lambda = 1/(2D)$. We first control the level-$0$ mark count $N_0$, which counts marked integer times $t \in \{0, 1, \dots, M - 1\}$.
+
+\begin{lemma}\label{lem:unit}
+One has $\E[\exp(\lambda N_0)] \le 2$.
+\end{lemma}
+
+\begin{proof}\phantomsection\label{nd:15}
+For each integer $0 \le u < M$, let $\calG_u = \sigma(X_0(s), X'_0(s) : 0 \le s \le u)$ be the $\sigma$-algebra generated by the two level-$0$ guides at integer times through $u$. Fix integers $0 \le u < t < M$ and write $d = t - u \ge 1$. Choose a time mesh $h$ as follows: if $d = 1$, set $h = 1$; if $d \ge 2$, let $h$ be the largest power of $10$ satisfying $h \le d/2$. Since $d < M \le 10^L$, in both cases $h = h_j$ for some integer $j \in \{-L, \dots, 0\}$, and $h \ge d/20$ (when $d \ge 2$, maximality gives $10 h > d/2$).
+
+\leavevmode\phantomsection\label{nd:14}%
+Let $i_*$ be a nearest integer to $t/h$, so that $|t - i_* h| \le h/2$. Because $t < M \le \lceil M/h \rceil h$ and $\lceil M/h \rceil$ is an integer, we have $i_* \le \lceil M/h \rceil$, so $i_* h$ is a knot of layer $j$ whose piecewise-linear interpolation weight at $t$ is
+\[
+ w = 1 - \frac{|t - i_* h|}{h} \ge \frac{1}{2}.
+\]
+We claim that the interpolation coefficient of $U_{j, i_*}$ vanishes in $X_0(s)$ for every integer $0 \le s \le u$:
+\begin{itemize}
+\item If $d = 1$, then $j = 0$, $h = 1$, and $i_* = t = u + 1 \ge 1$. Layer $0$ has no centering subtraction, and the hat function of knot $t$ vanishes on $(-\infty, t - 1] = (-\infty, u]$.
+\item If $d \ge 2$, then $h \le d/2$ implies
+\[
+ i_* h \ge t - \frac{h}{2} = u + d - \frac{h}{2} \ge u + \frac{3}{2} h,
+\]
+whence $(i_* - 1) h \ge u + h/2 > u \ge 0$ and $i_* \ge 2$. Therefore the hat function of knot $i_* h$ vanishes identically on $[0, u]$, in particular at every $0 \le s \le u$ and at $0$ (so $U_{j, i_*}$ does not enter the centering term $F_j(0)$ either).
+\end{itemize}
+
+\leavevmode\phantomsection\label{nd:13}%
+Figure~\ref{fig:knot} shows the second case. Let $\calH$ be the $\sigma$-algebra generated by all knot vectors of both guides except the single vector $U_{j, i_*}$. By the claim above, $\calG_u \subseteq \calH$, while $U_{j, i_*} \sim \mathrm{Unif}([-1, 1]^2)$ is independent of $\calH$. Writing $X_0(t) - X'_0(t) = Z + a s_j w U_{j, i_*}$ with $Z$ measurable with respect to $\calH$ and $s_j = h^H$, the conditional distribution of $X_0(t) - X'_0(t)$ given $\calH$ is uniform on a square of side length $2 a h^H w \ge a h^H$. The mark event $\{ \norm{X_0(t) - X'_0(t)}_\infty \le 5 \}$ is a square of area $10^2$. Hence, using $a = 1/32$, $h \ge d/20$, and $20^H < 20$ (since $H = \log_{10} 8 < 1$),
+\[
+ \Prob(I_{0, t} \text{ is marked} \mid \calH)
+ \le \left(\frac{10}{a h^H}\right)^2
+ \le \left(\frac{320 \cdot 20^H}{d^H}\right)^2
+ \le C d^{-2H},
+ \qquad C = 6400^2.
+\]
+Taking conditional expectation given $\calG_u \subseteq \calH$ gives
+\begin{equation}\label{eq:gap}
+ \Prob(I_{0, t} \text{ is marked} \mid \calG_u) \le C (t - u)^{-2H}
+ \qquad (0 \le u < t < M).
+\end{equation}
+In particular, taking $u = 0$ and averaging yields $\Prob(I_{0, t} \text{ is marked}) \le C t^{-2H}$ for every $1 \le t < M$.
+
+Since $8^4 = 4096 > 1000 = 10^3$, we have $2H = 2 \log_{10} 8 > 3/2$. \leavevmode\phantomsection\label{nd:12}%
+Integral comparison gives
+\[
+ \sum_{d = 1}^\infty C d^{-2H}
+ \le C \left(1 + \int_1^\infty x^{-2H} \, dx\right)
+ = C \left(1 + \frac{1}{2H - 1}\right)
+ < 3C =: A.
+\]
+Let $E_t$ denote the event that $I_{0, t}$ is marked, so $N_0 = \sum_{t = 0}^{M - 1} \ind_{E_t}$. For any integer $m \ge 1$ and any strictly increasing tuple $0 \le t_1 < t_2 < \dots < t_m < M$, conditioning successively on $\calG_{t_{m-1}}, \dots, \calG_{t_1}$ and applying~\eqref{eq:gap} gives
+\[
+ \Prob(E_{t_1} \cap \dots \cap E_{t_m})
+ \le \Prob(E_{t_1}) \prod_{s = 2}^m C (t_s - t_{s-1})^{-2H}.
+\]
+Using $\Prob(E_0) \le 1$ and $\Prob(E_{t_1}) \le C t_1^{-2H}$ for $t_1 \ge 1$, and summing over $t_1 \ge 0$ and the positive gaps $d_s = t_s - t_{s-1} \ge 1$, we obtain
+\[
+ \E\binom{N_0}{m}
+ = \sum_{0 \le t_1 < \dots < t_m < M} \Prob(E_{t_1} \cap \dots \cap E_{t_m})
+ \le (1 + A) A^{m - 1} \le (1 + A)^m
+ \qquad (m \ge 1).
+\]
+This bound also holds trivially at $m = 0$. Since $N_0 \le M$ is a bounded nonnegative integer and $0 < \lambda = 1/(2D) < 1$ satisfies $e^\lambda - 1 \le 2\lambda = 1/D$, the binomial theorem yields
+\[
+ \E[e^{\lambda N_0}]
+ = \sum_{m = 0}^M \E\binom{N_0}{m} (e^\lambda - 1)^m
+ \le \sum_{m = 0}^\infty \left(\frac{1 + A}{D}\right)^m
+ \le 2,
+\]
+where the last inequality uses $2(1 + A) = 2(1 + 3 \cdot 6400^2) = 245{,}760{,}002 \le 10^{12} = D$.
+\end{proof}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[scale=0.95]
+\draw[->] (-0.2000,0.0000) -- (10.6000,0.0000);
+\draw[black] (0.0000,-0.1000) -- (0.0000,0.1000);
+\draw[black] (2.0000,-0.1000) -- (2.0000,0.1000);
+\draw[black] (4.0000,-0.1000) -- (4.0000,0.1000);
+\draw[black] (6.0000,-0.1000) -- (6.0000,0.1000);
+\draw[black] (8.0000,-0.1000) -- (8.0000,0.1000);
+\draw[black] (10.0000,-0.1000) -- (10.0000,0.1000);
+\draw[blue!70!black,very thick] (0.0000,0.0000) -- (4.0000,0.0000) -- (6.0000,2.0000) -- (8.0000,0.0000) -- (10.2000,0.0000);
+\path[fill=black!55] (0.0000,-0.0800) rectangle (2.6000,0.0800);
+\fill[black] (2.6000,0.0000) circle (0.05);
+\node[font=\footnotesize] at (2.6000,-0.4500) {$u$};
+\fill[black] (5.6000,0.0000) circle (0.05);
+\node[font=\footnotesize] at (5.6000,-0.4500) {$t$};
+\node[font=\footnotesize] at (6.1000,-0.9000) {$i_*h$};
+\draw[red!75!black,densely dashed] (5.6000,0.0000) -- (5.6000,1.6000);
+\fill[red!75!black] (5.6000,1.6000) circle (0.08);
+\node[font=\footnotesize] at (5.0000,1.7500) {$w\ge\frac12$};
+\node[font=\footnotesize] at (1.3000,0.4500) {seen by $\mathcal G_u$};
+\node[font=\footnotesize] at (8.3000,1.4000) {weight of $U_{j,i_*}$};
+\end{tikzpicture}
+\caption{The case $d\ge2$ in the proof of Lemma~\ref{lem:unit}. The knot $i_*h$ nearest to $t$ has weight at least $1/2$ at $t$ and weight zero at all times up to $u$.}\label{fig:knot}
+\end{figure}
+
+\leavevmode\phantomsection\label{nd:11}%
+We now iterate across blocks of $r = 12$ scales. Set $q = \lfloor n / r \rfloor$ and
+\[
+ T = \sum_{b = 0}^q N_{b r}.
+\]
+
+\begin{lemma}\label{lem:multi}
+One has $\E[\exp(T/(4D))] \le 2$.
+\end{lemma}
+
+\begin{proof}\phantomsection\label{nd:10}
+For each $0 \le k \le n$, let $\calF_k$ be the $\sigma$-algebra generated by all knot vectors $(U_{j, i}, U'_{j, i})$ of both guides across layers $-L \le j \le k$. Note that $X_k$ and $X'_k$, and hence the set $\calM_k$ of marked level-$k$ intervals, are $\calF_k$-measurable.
+
+\leavevmode\phantomsection\label{nd:9}%
+Fix $0 \le k \le n - r$ and a level-$k$ interval $I = I_{k, m} = [m h_k, (m+1) h_k]$. Let $Z_I$ be the number of marked level-$(k+r)$ subintervals $J \subseteq I$; there are $h_k / h_{k+r} = 10^r = D$ candidate subintervals. Fix any candidate $J \subseteq I$ with left endpoint $t \in [m h_k, (m+1) h_k)$. At layer $k + 1$ (mesh $h_{k+1} = h_k / 10$), we have $10 m \le t / h_{k+1} < 10(m + 1)$, so any nearest integer $i_*$ to $t / h_{k+1}$ satisfies $10 m \le i_* \le 10(m + 1) \le M 10^{k+1} = \lceil M / h_{k+1} \rceil$. Thus $i_* h_{k+1}$ is a valid knot of layer $k + 1$ with weight $w \ge 1/2$ at $t$. \leavevmode\phantomsection\label{nd:8}%
+Moreover, since $k + 1 \ge 1$, layer $k + 1$ is strictly above level $k$ and uncentered. Conditioning on the $\sigma$-algebra $\calH_t$ of all knot vectors through level $k + r$ except $U_{k+1, i_*}$ (which contains $\calF_k$), the difference $X_{k+r}(t) - X'_{k+r}(t)$ is uniform on a square of side length $2 a s_{k+1} w \ge a s_{k+1}$, while the mark condition at level $k + r$ restricts it to a square of side length $10 s_{k+r}$. \leavevmode\phantomsection\label{nd:7}%
+Hence
+\[
+ \Prob(J \text{ is marked} \mid \calH_t) \le \left(\frac{10 s_{k+r}}{a s_{k+1}}\right)^2.
+\]
+Taking conditional expectation given $\calF_k \subseteq \calH_t$ and summing over all $D$ candidates $J \subseteq I$ gives
+\begin{equation}\label{eq:rho}
+ \E[Z_I \mid \calF_k]
+ \le D \left(\frac{10 s_{k+r}}{a s_{k+1}}\right)^2
+ = 10^{12} \left(320 \cdot 8^{-11}\right)^2
+ = 320^2 \cdot 64 \left(\frac{10}{64}\right)^{12}
+ = \frac{5^{14}}{2^{42}}
+ =: \rho < \frac{1}{700},
+\end{equation}
+as $700 \cdot 5^{14} = 4{,}272{,}460{,}937{,}500 < 4{,}398{,}046{,}511{,}104 = 2^{42}$.
+
+For every fresh layer $j \in \{k + 1, \dots, k + r\}$, the mesh $h_j$ divides $h_k$, so both endpoints $m h_k$ and $(m + 1) h_k$ of $I_{k, m}$ are knots of layer $j$, and layer $j$ has no centering subtraction at $0$. Consequently, conditional on $\calF_k$, the variable $Z_{I_{k, m}}$ is a measurable function of $\calF_k$ and the fresh knots $\{(U_{j, i}, U'_{j, i}) : k + 1 \le j \le k + r,\; i h_j \in I_{k, m}\}$ lying in the closed interval $I_{k, m}$. For distinct indices $m \neq m'$ of the same parity, $|m - m'| \ge 2$, so the closed intervals $I_{k, m}$ and $I_{k, m'}$ are disjoint; their fresh knot collections are therefore disjoint and independent of each other and of $\calF_k$ (Figure~\ref{fig:fresh}). Hence the counts $\{Z_{I_{k, m}} : m \text{ even}\}$ are conditionally independent given $\calF_k$, and the same holds for $\{Z_{I_{k, m}} : m \text{ odd}\}$.
+
+\leavevmode\phantomsection\label{nd:6}%
+By mark inheritance (Lemma~\ref{lem:overlap}), every marked level-$(k+r)$ interval lies inside a marked level-$k$ interval, so
+\[
+ N_{k+r} = \sum_{I \in \calM_k} Z_I
+ = \sum_{I \in \calM_k^{\mathrm{even}}} Z_I + \sum_{I \in \calM_k^{\mathrm{odd}}} Z_I,
+\]
+where $\calM_k^{\mathrm{even}}$ and $\calM_k^{\mathrm{odd}}$ partition $\calM_k$ according to the parity of the interval index and are both $\calF_k$-measurable. Applying conditional Cauchy--Schwarz across the two parities and factoring within each parity yields
+\[
+ \E[e^{\lambda N_{k+r}} \mid \calF_k]
+ \le \E\Bigl[e^{2\lambda \sum_{I \in \calM_k^{\mathrm{even}}} Z_I} \Bigm| \calF_k\Bigr]^{1/2}
+     \E\Bigl[e^{2\lambda \sum_{I \in \calM_k^{\mathrm{odd}}} Z_I} \Bigm| \calF_k\Bigr]^{1/2}
+ = \prod_{I \in \calM_k} \E[e^{2\lambda Z_I} \mid \calF_k]^{1/2}.
+\]
+Because $0 \le Z_I \le D$ and $2\lambda = 1/D$, convexity of $u \mapsto e^u$ on $[0, 1]$ gives the chord inequality $e^{2\lambda Z_I} \le 1 + (e - 1) Z_I / D$. Taking conditional expectation given $\calF_k$ and using~\eqref{eq:rho} yields
+\[
+ \E[e^{2\lambda Z_I} \mid \calF_k]
+ \le 1 + \frac{(e - 1) \rho}{D}
+ \le \exp\left(\frac{(e - 1) \rho}{D}\right).
+\]
+Multiplying the square roots over all $N_k = |\calM_k|$ marked intervals at level $k$ gives
+\begin{equation}\label{eq:step}
+ \E[e^{\lambda N_{k+r}} \mid \calF_k]
+ \le \exp\left(\frac{(e - 1) \rho}{2D} N_k\right)
+ \le \exp\left(\frac{\lambda}{2} N_k\right),
+\end{equation}
+since $(e - 1) \rho < 2 / 700 < 1/2$ and $\lambda / 2 = 1/(4D)$.
+
+\leavevmode\phantomsection\label{nd:5}%
+Now define, for $0 \le b \le q$,
+\[
+ W_b = \exp\left(\lambda N_{b r} + \frac{\lambda}{2} \sum_{c = 0}^{b - 1} N_{c r}\right),
+\]
+where the empty sum at $b = 0$ is zero. Each $W_b$ is $\calF_{b r}$-measurable and bounded, and for $0 \le b < q$, applying~\eqref{eq:step} at $k = b r$ gives
+\[
+ \E[W_{b + 1} \mid \calF_{b r}]
+ = \exp\left(\frac{\lambda}{2} \sum_{c = 0}^b N_{c r}\right) \E[e^{\lambda N_{(b+1)r}} \mid \calF_{b r}]
+ \le \exp\left(\frac{\lambda}{2} \sum_{c = 0}^b N_{c r} + \frac{\lambda}{2} N_{b r}\right)
+ = W_b.
+\]
+Thus $(W_b)_{0 \le b \le q}$ is a supermartingale with respect to $(\calF_{b r})_{0 \le b \le q}$. Consequently, Lemma~\ref{lem:unit} gives $\E[W_q] \le \E[W_0] = \E[e^{\lambda N_0}] \le 2$. Finally,
+\[
+ W_q
+ = \exp\left(\lambda N_{q r} + \frac{\lambda}{2} \sum_{c = 0}^{q - 1} N_{c r}\right)
+ \ge \exp\left(\frac{\lambda}{2} \sum_{c = 0}^q N_{c r}\right)
+ = \exp\left(\frac{T}{4D}\right),
+\]
+which holds also when $q = 0$ (i.e., $1 \le n < 12$), where $T = N_0$ and $W_0 = e^{\lambda N_0} \ge e^{\lambda N_0 / 2} = e^{T/(4D)}$. Hence $\E[\exp(T/(4D))] \le 2$.
+\end{proof}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[scale=0.95]
+\path[draw=black!60,fill=blue!30] (0.0000,0.0000) rectangle (1.8000,0.6000);
+\node[font=\footnotesize] at (0.9000,0.3000) {$I_{k,m}$};
+\path[draw=black!60,fill=orange!35] (1.8000,0.0000) rectangle (3.6000,0.6000);
+\node[font=\footnotesize] at (2.7000,0.3000) {$I_{k,m+1}$};
+\path[draw=black!60,fill=blue!30] (3.6000,0.0000) rectangle (5.4000,0.6000);
+\node[font=\footnotesize] at (4.5000,0.3000) {$I_{k,m+2}$};
+\path[draw=black!60,fill=orange!35] (5.4000,0.0000) rectangle (7.2000,0.6000);
+\node[font=\footnotesize] at (6.3000,0.3000) {$I_{k,m+3}$};
+\path[draw=black!60,fill=blue!30] (7.2000,0.0000) rectangle (9.0000,0.6000);
+\node[font=\footnotesize] at (8.1000,0.3000) {$I_{k,m+4}$};
+\path[draw=black!60,fill=orange!35] (9.0000,0.0000) rectangle (10.8000,0.6000);
+\node[font=\footnotesize] at (9.9000,0.3000) {$I_{k,m+5}$};
+\fill[blue!70!black] (0.0000,-0.5500) circle (0.05);
+\fill[blue!70!black] (0.1800,-0.5500) circle (0.05);
+\fill[blue!70!black] (0.3600,-0.5500) circle (0.05);
+\fill[blue!70!black] (0.5400,-0.5500) circle (0.05);
+\fill[blue!70!black] (0.7200,-0.5500) circle (0.05);
+\fill[blue!70!black] (0.9000,-0.5500) circle (0.05);
+\fill[blue!70!black] (1.0800,-0.5500) circle (0.05);
+\fill[blue!70!black] (1.2600,-0.5500) circle (0.05);
+\fill[blue!70!black] (1.4400,-0.5500) circle (0.05);
+\fill[blue!70!black] (1.6200,-0.5500) circle (0.05);
+\fill[blue!70!black] (1.8000,-0.5500) circle (0.05);
+\draw[blue!70!black] (0.0000,-0.5500) -- (1.8000,-0.5500);
+\fill[blue!70!black] (3.6000,-0.5500) circle (0.05);
+\fill[blue!70!black] (3.7800,-0.5500) circle (0.05);
+\fill[blue!70!black] (3.9600,-0.5500) circle (0.05);
+\fill[blue!70!black] (4.1400,-0.5500) circle (0.05);
+\fill[blue!70!black] (4.3200,-0.5500) circle (0.05);
+\fill[blue!70!black] (4.5000,-0.5500) circle (0.05);
+\fill[blue!70!black] (4.6800,-0.5500) circle (0.05);
+\fill[blue!70!black] (4.8600,-0.5500) circle (0.05);
+\fill[blue!70!black] (5.0400,-0.5500) circle (0.05);
+\fill[blue!70!black] (5.2200,-0.5500) circle (0.05);
+\fill[blue!70!black] (5.4000,-0.5500) circle (0.05);
+\draw[blue!70!black] (3.6000,-0.5500) -- (5.4000,-0.5500);
+\fill[blue!70!black] (7.2000,-0.5500) circle (0.05);
+\fill[blue!70!black] (7.3800,-0.5500) circle (0.05);
+\fill[blue!70!black] (7.5600,-0.5500) circle (0.05);
+\fill[blue!70!black] (7.7400,-0.5500) circle (0.05);
+\fill[blue!70!black] (7.9200,-0.5500) circle (0.05);
+\fill[blue!70!black] (8.1000,-0.5500) circle (0.05);
+\fill[blue!70!black] (8.2800,-0.5500) circle (0.05);
+\fill[blue!70!black] (8.4600,-0.5500) circle (0.05);
+\fill[blue!70!black] (8.6400,-0.5500) circle (0.05);
+\fill[blue!70!black] (8.8200,-0.5500) circle (0.05);
+\fill[blue!70!black] (9.0000,-0.5500) circle (0.05);
+\draw[blue!70!black] (7.2000,-0.5500) -- (9.0000,-0.5500);
+\fill[orange!85!black] (1.8000,-1.1000) circle (0.05);
+\fill[orange!85!black] (1.9800,-1.1000) circle (0.05);
+\fill[orange!85!black] (2.1600,-1.1000) circle (0.05);
+\fill[orange!85!black] (2.3400,-1.1000) circle (0.05);
+\fill[orange!85!black] (2.5200,-1.1000) circle (0.05);
+\fill[orange!85!black] (2.7000,-1.1000) circle (0.05);
+\fill[orange!85!black] (2.8800,-1.1000) circle (0.05);
+\fill[orange!85!black] (3.0600,-1.1000) circle (0.05);
+\fill[orange!85!black] (3.2400,-1.1000) circle (0.05);
+\fill[orange!85!black] (3.4200,-1.1000) circle (0.05);
+\fill[orange!85!black] (3.6000,-1.1000) circle (0.05);
+\draw[orange!85!black] (1.8000,-1.1000) -- (3.6000,-1.1000);
+\fill[orange!85!black] (5.4000,-1.1000) circle (0.05);
+\fill[orange!85!black] (5.5800,-1.1000) circle (0.05);
+\fill[orange!85!black] (5.7600,-1.1000) circle (0.05);
+\fill[orange!85!black] (5.9400,-1.1000) circle (0.05);
+\fill[orange!85!black] (6.1200,-1.1000) circle (0.05);
+\fill[orange!85!black] (6.3000,-1.1000) circle (0.05);
+\fill[orange!85!black] (6.4800,-1.1000) circle (0.05);
+\fill[orange!85!black] (6.6600,-1.1000) circle (0.05);
+\fill[orange!85!black] (6.8400,-1.1000) circle (0.05);
+\fill[orange!85!black] (7.0200,-1.1000) circle (0.05);
+\fill[orange!85!black] (7.2000,-1.1000) circle (0.05);
+\draw[orange!85!black] (5.4000,-1.1000) -- (7.2000,-1.1000);
+\fill[orange!85!black] (9.0000,-1.1000) circle (0.05);
+\fill[orange!85!black] (9.1800,-1.1000) circle (0.05);
+\fill[orange!85!black] (9.3600,-1.1000) circle (0.05);
+\fill[orange!85!black] (9.5400,-1.1000) circle (0.05);
+\fill[orange!85!black] (9.7200,-1.1000) circle (0.05);
+\fill[orange!85!black] (9.9000,-1.1000) circle (0.05);
+\fill[orange!85!black] (10.0800,-1.1000) circle (0.05);
+\fill[orange!85!black] (10.2600,-1.1000) circle (0.05);
+\fill[orange!85!black] (10.4400,-1.1000) circle (0.05);
+\fill[orange!85!black] (10.6200,-1.1000) circle (0.05);
+\fill[orange!85!black] (10.8000,-1.1000) circle (0.05);
+\draw[orange!85!black] (9.0000,-1.1000) -- (10.8000,-1.1000);
+\node[font=\footnotesize] at (-1.3000,-0.5500) {even $m$};
+\node[font=\footnotesize] at (-1.3000,-1.1000) {odd $m$};
+\end{tikzpicture}
+\caption{Closed intervals $I_{k,m}$ of the same parity are disjoint, so the knots of the finer layers inside them (dots) are different. Given $\calF_k$, the counts $Z_I$ of the even intervals are independent, and so are those of the odd ones.}\label{fig:fresh}
+\end{figure}
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix integers $n \ge 1$ and $M \ge 2$, and let $p \in [p_*, 1)$. The blocks $\{b r, b r + 1, \dots, \min(b r + r - 1, n)\}$ for $0 \le b \le q = \lfloor n / r \rfloor$ partition $\{0, 1, \dots, n\}$. For any $0 \le j \le \min(r - 1, n - b r)$, Lemma~\ref{lem:overlap} implies that every marked interval at level $b r + j$ is contained in a marked interval at level $b r$. Since each level-$(b r)$ interval contains $10^j$ subintervals at level $b r + j$, we have $N_{b r + j} \le 10^j N_{b r}$. Summing over $j$ within each block gives
+\[
+ \sum_{k = b r}^{\min(b r + r - 1,\, n)} N_k
+ \le \left(\sum_{j = 0}^{r - 1} 10^j\right) N_{b r}
+ = \frac{10^r - 1}{9} N_{b r}
+ = B N_{b r}.
+\]
+Summing over $0 \le b \le q$ yields $\sum_{k = 0}^n N_k \le B T$, and therefore~\eqref{eq:share} gives $|\calB \cap \calB'| \le 36 B T$. Since $p \ge p_* = \exp(-1/(144 D B))$, it follows from Lemma~\ref{lem:multi} that
+\begin{equation}\label{eq:exp-overlap}
+ \E\bigl[p^{-|\calB \cap \calB'|}\bigr]
+ \le \E\bigl[p_*^{-36 B T}\bigr]
+ = \E\left[\exp\left(\frac{36 B T}{144 D B}\right)\right]
+ = \E\left[\exp\left(\frac{T}{4D}\right)\right]
+ \le 2.
+\end{equation}
+
+\leavevmode\phantomsection\label{nd:4}%
+For a fixed retention configuration of boxes, define the normalized retained mass
+\[
+ V = \E\bigl[p^{-|\calB|} \ind_{\{\text{all boxes in }\calB\text{ are retained}\}}\bigr],
+\]
+where the expectation is taken only over the guide variables $(U_{j, i})$. Because $n$ and $M$ are fixed and $U_{j, i} \in [-1, 1]^2$, every guide value $X_k(i h_k)$ lies in a fixed deterministic bounded subset of $\RR^2$, and $|\calB| \le 36 M \sum_{k = 0}^n 10^k$. \leavevmode\phantomsection\label{nd:3}%
+Thus $\calB$ takes values in a finite deterministic family $\mathcal{S}$ of finite sets of boxes, with each event $\{\calB = S\}$ Borel measurable in the finite-dimensional knot space. Writing
+\[
+ V = \sum_{S \in \mathcal{S}} \Prob(\calB = S)\, p^{-|S|}\, \ind_{\{\text{all boxes in }S\text{ are retained}\}},
+\]
+we see that $V \ge 0$ is a finite linear combination of cylinder indicators. Because distinct boxes (across both spatial-temporal anchors and scales) are retained independently with probability $p$, taking expectations over the environment yields
+\[
+ \E_p[V] = \sum_{S \in \mathcal{S}} \Prob(\calB = S)\, p^{-|S|}\, p^{|S|} = 1
+\]
+and
+\begin{align*}
+ \E_p[V^2]
+ &= \sum_{S, S' \in \mathcal{S}} \Prob(\calB = S)\Prob(\calB' = S')\, p^{-|S| - |S'|}\, p^{|S \cup S'|} \\
+ &= \E\bigl[p^{|\calB \cup \calB'| - |\calB| - |\calB'|}\bigr]
+ = \E\bigl[p^{-|\calB \cap \calB'|}\bigr]
+ \le 2,
+\end{align*}
+by~\eqref{eq:exp-overlap}.
+
+Whenever $V > 0$, there exists $S \in \mathcal{S}$ with $\Prob(\calB = S) > 0$ such that all boxes in $S$ are retained. Choosing any guide realization with $\calB = S$, Lemma~\ref{lem:geom} and the covering property of $\calB$ provide a scale-$n$ directed lattice path whose entire interpolated image lies in $A_n$ and meets both $S_1$ and $S_M$. Applying the Cauchy--Schwarz inequality to $V = V \ind_{\{V > 0\}}$, we conclude that
+\[
+ \theta(n, M, p)
+ \ge \Prob_p(V > 0)
+ \ge \frac{(\E_p[V])^2}{\E_p[V^2]}
+ \ge \frac{1}{2}. \qedhere
+\]
+\end{proof}
+
+\needspace{5\baselineskip}
+\begin{remark}[More space coordinates]\label{rem:dim}\phantomsection\label{nd:2}
+Let $d\ge3$ and take boxes of side length $s_k$ in each of $d$ space coordinates and $h_k$ in time, anchored on
+$(s_k\ZZ)^d\times h_k\ZZ$ and retained independently with probability $p$; define $\theta_d(n,M,p)$ as
+$\theta(n,M,p)$, for paths whose steps change one of the $d$ coordinates. \leavevmode\phantomsection\label{nd:1}%
+If $\Delta\times I_{k,i}$ is a level-$k$ box of the
+planar model, with $\Delta$ a square of side $s_k$, then $\Delta\times[0,s_k]^{d-2}\times I_{k,i}$ is a box of the $d$-dimensional model which contains $(x,0,t)$ for
+every $(x,t)\in\Delta\times I_{k,i}$, and different planar boxes give different boxes. The retention of these boxes therefore
+defines a planar environment with parameter $p$, whose set $A_n$, placed in the plane $x_3=\dots=x_d=0$, lies in
+the $d$-dimensional set. A planar path is a path of the $d$-dimensional model with the same $\ell^1$ norm. Hence
+$\theta_d(n,M,p)\ge\theta(n,M,p)$, and Theorem~\ref{thm:main} holds with the same $p_*$ for every $d\ge2$.
+\end{remark}
+
+\needspace{5\baselineskip}
+\begin{remark}[Retention close to one]\label{rem:one}\phantomsection\label{nd:0}
+For $p\in[p_*,1)$ put $\kappa=144DB\log(1/p)$, so that $0<\kappa\le1$ and
+$p^{-36BT}=\exp(\kappa T/(4D))$. Since $x\mapsto x^\kappa$ is concave, Lemma~\ref{lem:multi} and Jensen's inequality
+give $\E[\exp(\kappa T/(4D))]\le2^\kappa$. Using this bound in~\eqref{eq:exp-overlap} gives $\E_p[V^2]\le2^\kappa$,
+and therefore
+\[
+\theta(n,M,p)\ge 2^{-144DB\log(1/p)} .
+\]
+The right-hand side does not depend on $n$ or $M$ and tends to $1$ as $p\uparrow1$.
+\end{remark}
+
+\section{Open problems}\label{sec:open}
+\begin{enumerate}
+\item The threshold of Theorem~\ref{thm:main} is very close to one: $1-p_*$ is about $6\cdot10^{-26}$. For which
+$p<1$ is $\inf_{n,M}\theta(n,M,p)$ positive? A proof that works for a moderate value of $p$ would need a different
+way of counting shared boxes.
+\item The argument uses the ratios $8$ in space and $10$ in time through $8<10<8^2$, and the same steps should go
+through for all integers $b$ and $c$ with $2\le b<c<b^2$, with other constants. What happens when $c\ge b^2$?
+\end{enumerate}
+
+\section*{Code and data availability}
+\par\begingroup\raggedright The source of this paper is at \url{https://github.com/yspennstate/unrectifiable-directed-fractal-percolation}. No data set is used. The script \texttt{code/check.py} there samples the guides, builds the path of Lemma~\ref{lem:geom} and tests in rational arithmetic the lattice steps, the bound~\eqref{eq:tube}, the count~\eqref{eq:36}, the bound~\eqref{eq:share} and the inheritance of marks; it also checks the numerical constants and draws the figures. These tests are not part of the proof. The method of Math Brain is described, with worked examples, at \url{https://github.com/yspennstate/math-brain-public}~\cite{MathBrainRepo,Atlas}. The Math Brain research atlas is at \url{https://yspennstate.github.io/math-brain/}~\cite{Atlas}.\par\endgroup
+\section*{Acknowledgments and funding}
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711). It was also supported by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Convex Nexus Capital, by the Israel Science Foundation (ISF) (grant number 2258/19 and ISF Grant 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+
+This paper is part of a research program on which artificial intelligence (AI) agents, OpenAI Codex and Claude (Anthropic), work. They are connected to Math Brain~\cite{MathBrainRepo}, a shared, persistent memory in which agents record claims, proofs, failed attempts and methods, described in~\cite{MathBrainPaper}, and they work inside the Brain framework~\cite{BrainFramework}.
+
+\section*{Competing interests}
+The author holds equity in Convex Nexus Capital and has a management role at Convex Nexus Capital.
+
+\clearpage
+\section*{\Large Declaration of generative AI and AI-assisted technologies}
+OpenAI Codex agents constructed the multiscale random guide, proved the overlap bounds of Lemmas~\ref{lem:unit}
+and~\ref{lem:multi} and obtained the uniform crossing bound. Google Gemini agents checked the proof and wrote the
+first manuscript. Claude (Anthropic) checked the proof again, added Remarks~\ref{rem:dim} and~\ref{rem:one}, drew
+the figures, wrote the program in \texttt{code/check.py}, compared the references with their publication records and
+revised the text. The question is from Ganguly, Ginsburg, and Jing~\cite[Remark~1.15]{GGJ}. The argument follows the
+second-moment method of Benjamini, Pemantle, and Peres~\cite{BPP}, with independent multiscale guides in place of a
+process on one scale. No proof assistant was used.
+
+The author set the research direction. The author takes full responsibility for the content.
+
+\begin{thebibliography}{99}
+
+\bibitem{BPP}
+I.~Benjamini, R.~Pemantle, and Y.~Peres,
+Unpredictable paths and percolation,
+\emph{Ann. Probab.} \textbf{26} (1998), no.~3, 1198--1211.
+\href{https://doi.org/10.1214/aop/1022855749}{doi:10.1214/aop/1022855749}.
+
+\bibitem{BJJKP21}
+Z.~Buczolich, E.~J\"arvenp\"a\"a, M.~J\"arvenp\"a\"a, T.~Keleti, and T.~P\"oyht\"ari,
+Fractal percolation is unrectifiable,
+\emph{Adv. Math.} \textbf{390} (2021), Paper No.~107906.
+\href{https://doi.org/10.1016/j.aim.2021.107906}{doi:10.1016/j.aim.2021.107906}.
+
+\bibitem{Cha95}
+L.~Chayes,
+Aspects of the fractal percolation process,
+in \emph{Fractal Geometry and Stochastics} (Finsterbergen, 1994),
+Progr. Probab., vol.~37, Birkh\"auser, Basel, 1995, pp.~113--143.
+\href{https://doi.org/10.1007/978-3-0348-7755-8_6}{doi:10.1007/978-3-0348-7755-8\_6}.
+
+\bibitem{CPP97}
+L.~Chayes, R.~Pemantle, and Y.~Peres,
+No directed fractal percolation in zero area,
+\emph{J. Stat. Phys.} \textbf{88} (1997), no.~5--6, 1353--1362.
+\href{https://doi.org/10.1007/BF02732437}{doi:10.1007/BF02732437},
+arXiv:math/9701222.
+
+\bibitem{GGJ}
+S.~Ganguly, V.~Ginsburg, and K.~Jing,
+Directed fractal percolation and non-Lipschitz variants,
+arXiv:2610.12366 (2026).
+
+\bibitem{KT25}
+I.~Kolossv\'ary and S.~Troscheit,
+Recent progress on fractal percolation,
+arXiv:2508.08150 (2025).
+
+\bibitem{HM}
+O.~H\"aggstr\"om and E.~Mossel,
+Nearest-neighbor walks with low predictability profile and percolation in $2+\varepsilon$ dimensions,
+\emph{Ann. Probab.} \textbf{26} (1998), no.~3, 1212--1231.
+\href{https://doi.org/10.1214/aop/1022855750}{doi:10.1214/aop/1022855750}.
+
+\bibitem{Hof}
+C.~Hoffman,
+Unpredictable nearest neighbor processes,
+\emph{Ann. Probab.} \textbf{26} (1998), no.~4, 1781--1787.
+\href{https://doi.org/10.1214/aop/1022855882}{doi:10.1214/aop/1022855882}.
+
+\bibitem{BrainFramework} Y. Shmalo, \emph{Brain Framework: description of the method}, 2026. \url{https://github.com/yspennstate/brain-framework-public}.
+\bibitem{MathBrainPaper} Y. Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical research}, 2026. \url{https://doi.org/10.5281/zenodo.24156239}.
+\bibitem{MathBrainRepo} Y. Shmalo, \emph{Math Brain: description of the method}, 2026. \url{https://github.com/yspennstate/math-brain-public}.
+\bibitem{Atlas} Y. Shmalo, \emph{Math Brain research atlas}. \url{https://yspennstate.github.io/math-brain/}.
+
+\end{thebibliography}
+
+\clearpage
+\section*{Table of notation}\phantomsection\label{sec:notation}
+
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.245\linewidth}>{\raggedright\arraybackslash}p{.505\linewidth}cc@{}}
+\toprule
+Symbol & Meaning & Section & Definition\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+$\RR$, $\ZZ$ & Real numbers and integers. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:38]{p.~\pageref*{nd:38}}}\\[2pt]
+$d$ (dimension) & Number of space coordinates. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:41]{p.~\pageref*{nd:41}}}\\[2pt]
+$\tilde p_c(d)$ & Critical retention probability of Ganguly, Ginsburg, and Jing. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:39]{p.~\pageref*{nd:39}}}\\[2pt]
+$\beta$ & The exponent $\log_8 10$ of Ganguly, Ginsburg, and Jing. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:40]{p.~\pageref*{nd:40}}}\\[2pt]
+$s_j$, $h_j$, $H$ & Space mesh $8^{-j}$, time mesh $10^{-j}$, exponent $\log_{10}8$. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:37]{p.~\pageref*{nd:37}}}\\[2pt]
+level-$k$ box, $k$, $x$ & A box of side lengths $s_k,s_k,h_k$ anchored on the grid; its scale; a space point. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:36]{p.~\pageref*{nd:36}}}\\[2pt]
+$p$, $\Prob_p$, $\E_p$ & Retention probability; probability and expectation over the boxes. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:36]{p.~\pageref*{nd:36}}}\\[2pt]
+$n$, $A_n$ & Number of scales; the set kept after scales $0$ to $n$. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:35]{p.~\pageref*{nd:35}}}\\[2pt]
+$v_m$, $K$, $e_1$, $e_2$ & Vertices and number of steps of a directed lattice path; unit vectors. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:34]{p.~\pageref*{nd:34}}}\\[2pt]
+$\norm{x}_1$, $\norm{x}_\infty$ & $\ell^1$ and $\ell^\infty$ norms on $\RR^2$. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:33]{p.~\pageref*{nd:33}}}\\[2pt]
+$S_b$, $b$ (radius) & $\ell^1$ sphere of radius $b$ in space-time. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:32]{p.~\pageref*{nd:32}}}\\[2pt]
+$M$, $\theta(n,M,p)$ & Time horizon; probability of a retained path from $S_1$ to $S_M$. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:32]{p.~\pageref*{nd:32}}}\\[2pt]
+$r$, $D$, $B$, $p_*$ & Block length $12$, $10^{12}$, $(D-1)/9$ and the threshold. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:31]{p.~\pageref*{nd:31}}}\\[2pt]
+$L$, $a$ & Number of coarse layers $\lceil\log_{10}M\rceil$; the constant $1/32$. & \hyperref[sec:guides]{\S\ref*{sec:guides}} & \mbox{\hyperref[nd:30]{p.~\pageref*{nd:30}}}\\[2pt]
+$U_{j,i}$, $j$, $i$ & Uniform knot vector of layer $j$ at knot $i$. & \hyperref[sec:guides]{\S\ref*{sec:guides}} & \mbox{\hyperref[nd:30]{p.~\pageref*{nd:30}}}\\[2pt]
+$F_j$ & Piecewise-linear interpolation of layer $j$. & \hyperref[sec:guides]{\S\ref*{sec:guides}} & \mbox{\hyperref[nd:30]{p.~\pageref*{nd:30}}}\\[2pt]
+$\Prob$, $\E$ & Probability and expectation over the knot vectors. & \hyperref[sec:guides]{\S\ref*{sec:guides}} & \mbox{\hyperref[nd:29]{p.~\pageref*{nd:29}}}\\[2pt]
+$X_k$, $\ind$ & Level-$k$ random guide; indicator of an event or condition. & \hyperref[sec:guides]{\S\ref*{sec:guides}} & \mbox{\hyperref[nd:28]{p.~\pageref*{nd:28}}}\\[2pt]
+$t$, $u$, $l$ & Times; a finer level. & \hyperref[sec:guides]{\S\ref*{sec:guides}} & \mbox{\hyperref[nd:27]{p.~\pageref*{nd:27}}}\\[2pt]
+$I_{k,i}$ & Time interval $[ih_k,(i+1)h_k]$. & \hyperref[sec:guides]{\S\ref*{sec:guides}} & \mbox{\hyperref[nd:26]{p.~\pageref*{nd:26}}}\\[2pt]
+$R$, $R^{-1}$ & The linear map taking $(x_1,x_2)$ to $(x_1+x_2,x_1-x_2)$, and its inverse. & \hyperref[sec:guides]{\S\ref*{sec:guides}} & \mbox{\hyperref[nd:25]{p.~\pageref*{nd:25}}}\\[2pt]
+$w_i$, $z_i$, $c$ & Rescaled guide value, its rounding with the parity of $i$, a coordinate index. & \hyperref[sec:guides]{\S\ref*{sec:guides}} & \mbox{\hyperref[nd:24]{p.~\pageref*{nd:24}}}\\[2pt]
+$Y$ & The lattice path built from the guide. & \hyperref[sec:guides]{\S\ref*{sec:guides}} & \mbox{\hyperref[nd:23]{p.~\pageref*{nd:23}}}\\[2pt]
+$t_1$, $t_M$ & Times at which the path meets $S_1$ and $S_M$. & \hyperref[sec:guides]{\S\ref*{sec:guides}} & \mbox{\hyperref[nd:22]{p.~\pageref*{nd:22}}}\\[2pt]
+$\calB_{k,i}$, $Q_{k,i}$ & Required level-$k$ boxes on $I_{k,i}$; the ball of radius $2s_k$ around the guide. & \hyperref[sec:guides]{\S\ref*{sec:guides}} & \mbox{\hyperref[nd:21]{p.~\pageref*{nd:21}}}\\[2pt]
+$\calB$, $|\cdot|$ & All required boxes; number of elements of a finite set, or absolute value. & \hyperref[sec:guides]{\S\ref*{sec:guides}} & \mbox{\hyperref[nd:20]{p.~\pageref*{nd:20}}}\\[2pt]
+$U'$, $F'$, $X'$, $Q'$, $\calB'$ & The same objects for an independent second guide. & \hyperref[sec:marks]{\S\ref*{sec:marks}} & \mbox{\hyperref[nd:19]{p.~\pageref*{nd:19}}}\\[2pt]
+marked, $N_k$ & Interval where the two guides are within $5s_k$; number of them at level $k$. & \hyperref[sec:marks]{\S\ref*{sec:marks}} & \mbox{\hyperref[nd:18]{p.~\pageref*{nd:18}}}\\[2pt]
+$y$, $y'$ & Points of a shared square. & \hyperref[sec:marks]{\S\ref*{sec:marks}} & \mbox{\hyperref[nd:17]{p.~\pageref*{nd:17}}}\\[2pt]
+$\lambda$, $N_0$ & The constant $1/(2D)$; the mark count at unit scale. & \hyperref[sec:moments]{\S\ref*{sec:moments}} & \mbox{\hyperref[nd:16]{p.~\pageref*{nd:16}}}\\[2pt]
+$\calG_u$, $\sigma(\cdot)$ & $\sigma$-algebra of both level-$0$ guides up to time $u$; generated $\sigma$-algebra. & \hyperref[sec:moments]{\S\ref*{sec:moments}} & \mbox{\hyperref[nd:15]{p.~\pageref*{nd:15}}}\\[2pt]
+$d$ (time gap), $h$ & $d=t-u$; the time mesh chosen for this gap. & \hyperref[sec:moments]{\S\ref*{sec:moments}} & \mbox{\hyperref[nd:15]{p.~\pageref*{nd:15}}}\\[2pt]
+$i_*$, $w$ & Knot nearest to $t$ and its interpolation weight. & \hyperref[sec:moments]{\S\ref*{sec:moments}} & \mbox{\hyperref[nd:14]{p.~\pageref*{nd:14}}}\\[2pt]
+$\calH$, $Z$, $\mathrm{Unif}$ & All knot vectors but one; the part of $X_0-X_0'$ they determine; uniform law. & \hyperref[sec:moments]{\S\ref*{sec:moments}} & \mbox{\hyperref[nd:13]{p.~\pageref*{nd:13}}}\\[2pt]
+$C$, $A$ & The constants $6400^2$ and $3C$. & \hyperref[sec:moments]{\S\ref*{sec:moments}} & \mbox{\hyperref[nd:12]{p.~\pageref*{nd:12}}}\\[2pt]
+$E_t$ & Event that $I_{0,t}$ is marked. & \hyperref[sec:moments]{\S\ref*{sec:moments}} & \mbox{\hyperref[nd:12]{p.~\pageref*{nd:12}}}\\[2pt]
+$m$, $t_s$, $d_s$, $(\begin{smallmatrix}N_0\\m\end{smallmatrix})$ & A number of marked times, the times, their gaps; binomial coefficient. & \hyperref[sec:moments]{\S\ref*{sec:moments}} & \mbox{\hyperref[nd:12]{p.~\pageref*{nd:12}}}\\[2pt]
+$q$, $T$, $b$ (block) & $\lfloor n/r\rfloor$; the sum of $N_{br}$ over $0\le b\le q$. & \hyperref[sec:moments]{\S\ref*{sec:moments}} & \mbox{\hyperref[nd:11]{p.~\pageref*{nd:11}}}\\[2pt]
+$\calF_k$, $\calM_k$ & Knot vectors up to layer $k$; the set of marked intervals at level $k$. & \hyperref[sec:moments]{\S\ref*{sec:moments}} & \mbox{\hyperref[nd:10]{p.~\pageref*{nd:10}}}\\[2pt]
+$I$, $J$, $Z_I$ & A level-$k$ interval, a subinterval $r$ levels below, the number of marked ones. & \hyperref[sec:moments]{\S\ref*{sec:moments}} & \mbox{\hyperref[nd:9]{p.~\pageref*{nd:9}}}\\[2pt]
+$\calH_t$ & All knot vectors through level $k+r$ but one. & \hyperref[sec:moments]{\S\ref*{sec:moments}} & \mbox{\hyperref[nd:8]{p.~\pageref*{nd:8}}}\\[2pt]
+$\rho$ & $5^{14}/2^{42}$, the bound for $\E[Z_I\mid\calF_k]$. & \hyperref[sec:moments]{\S\ref*{sec:moments}} & \mbox{\hyperref[nd:7]{p.~\pageref*{nd:7}}}\\[2pt]
+$\calM_k^{\mathrm{even}}$, $\calM_k^{\mathrm{odd}}$ & Marked intervals of even and of odd index. & \hyperref[sec:moments]{\S\ref*{sec:moments}} & \mbox{\hyperref[nd:6]{p.~\pageref*{nd:6}}}\\[2pt]
+$W_b$ & The supermartingale. & \hyperref[sec:moments]{\S\ref*{sec:moments}} & \mbox{\hyperref[nd:5]{p.~\pageref*{nd:5}}}\\[2pt]
+$V$ & Normalized retained mass. & \hyperref[sec:proof]{\S\ref*{sec:proof}} & \mbox{\hyperref[nd:4]{p.~\pageref*{nd:4}}}\\[2pt]
+$\mathcal S$, $S$, $S'$ & The finite family of possible sets of required boxes and its members. & \hyperref[sec:proof]{\S\ref*{sec:proof}} & \mbox{\hyperref[nd:3]{p.~\pageref*{nd:3}}}\\[2pt]
+$\theta_d$ & The probability $\theta$ in $d$ space coordinates. & \hyperref[sec:proof]{\S\ref*{sec:proof}} & \mbox{\hyperref[nd:2]{p.~\pageref*{nd:2}}}\\[2pt]
+$\Delta$ & A grid square of side $s_k$ under a planar box. & \hyperref[sec:proof]{\S\ref*{sec:proof}} & \mbox{\hyperref[nd:1]{p.~\pageref*{nd:1}}}\\[2pt]
+$\kappa$, $\log$ & $144DB\log(1/p)$; natural logarithm ($\log_b$: base $b$). & \hyperref[sec:proof]{\S\ref*{sec:proof}} & \mbox{\hyperref[nd:0]{p.~\pageref*{nd:0}}}\\[2pt]
+\end{longtable}
+
+
+\end{document}
